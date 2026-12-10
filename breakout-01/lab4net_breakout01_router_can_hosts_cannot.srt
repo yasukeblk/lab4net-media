@@ -1,0 +1,307 @@
+1
+00:00:00,150 --> 00:00:03,616
+The router can ping the internet with zero packet loss,
+
+2
+00:00:03,666 --> 00:00:06,556
+every link light is green, yet not a single PC
+
+3
+00:00:06,606 --> 00:00:08,602
+in the office can reach the web.
+
+4
+00:00:08,652 --> 00:00:12,118
+Can you spot the two-line Cisco bug before I reveal it?
+
+5
+00:00:12,168 --> 00:00:15,826
+Let's troubleshoot it live in lab4net.com and hit Grade S.
+
+6
+00:00:16,480 --> 00:00:20,309
+Here's our ticket from Maya Chen in Sales:
+
+7
+00:00:20,359 --> 00:00:25,759
+nobody in the office can reach the supplier's website since
+
+8
+00:00:25,809 --> 00:00:30,007
+a change on router R1, even though IT says the
+
+9
+00:00:30,057 --> 00:00:32,224
+router itself is online.
+
+10
+00:00:32,274 --> 00:00:33,979
+Check the topology:
+
+11
+00:00:34,029 --> 00:00:38,874
+PC1 and PC2 sit behind SW1 on the 192.168.1.0/24 LAN,
+
+12
+00:00:38,924 --> 00:00:40,444
+wired to R1 G0/0.
+
+13
+00:00:40,494 --> 00:00:44,508
+On the WAN side, R1 G0/1 connects to the ISP
+
+14
+00:00:44,558 --> 00:00:50,419
+at 203.0.113.2/30, and the web server sits out at 198.51.100.10.
+
+15
+00:00:50,469 --> 00:00:52,636
+Watch what happens live:
+
+16
+00:00:52,686 --> 00:00:58,362
+PC1 pings 198.51.100.10 and gets four timeouts, while R1 pings
+
+17
+00:00:58,412 --> 00:01:03,534
+the exact same server and gets five out of five replies!
+
+18
+00:01:03,584 --> 00:01:08,152
+Why does the router succeed when every host fails?
+
+19
+00:01:08,910 --> 00:01:13,992
+Here's the CCNA mental model that narrows this down in ten seconds.
+
+20
+00:01:14,042 --> 00:01:17,899
+When R1 pings the web server itself, it sources the
+
+21
+00:01:17,949 --> 00:01:21,653
+packet from its public WAN address, 203.0.113.2 —
+
+22
+00:01:21,703 --> 00:01:25,636
+an address the ISP knows how to route right back to.
+
+23
+00:01:25,686 --> 00:01:31,381
+When PC1 pings the server, its packet carries private address 192.168.1.10.
+
+24
+00:01:31,431 --> 00:01:35,288
+The request reaches the web server, but the ISP has
+
+25
+00:01:35,338 --> 00:01:39,271
+zero route back to private RFC 1918 networks, so the
+
+26
+00:01:39,321 --> 00:01:40,957
+reply dies at the ISP!
+
+27
+00:01:41,007 --> 00:01:43,791
+That proves our default route works —
+
+28
+00:01:43,841 --> 00:01:47,008
+Network Address Translation is what broke.
+
+29
+00:01:47,058 --> 00:01:49,689
+Let's inspect R1's NAT config live.
+
+30
+00:01:50,460 --> 00:01:53,946
+Let's run show ip nat statistics on R1 —
+
+31
+00:01:53,996 --> 00:01:57,482
+and look straight at the interface list!
+
+32
+00:01:57,532 --> 00:02:02,255
+Pause right here if you want to spot the bug yourself.
+
+33
+00:02:02,305 --> 00:02:05,703
+Hits are zero, and look at those roles:
+
+34
+00:02:05,753 --> 00:02:11,537
+Outside interfaces lists G0/0, while Inside interfaces lists G0/1!
+
+35
+00:02:11,587 --> 00:02:14,984
+Let's confirm with show running-config.
+
+36
+00:02:15,034 --> 00:02:20,995
+The default route to 203.0.113.1 is untouched, access-list 1 permits
+
+37
+00:02:21,045 --> 00:02:25,592
+192.168.1.0, and the PAT overload line looks clean —
+
+38
+00:02:25,642 --> 00:02:29,746
+but G0/0 facing the office LAN is marked ip nat
+
+39
+00:02:29,796 --> 00:02:34,785
+outside, and G0/1 facing the ISP is marked ip nat inside!
+
+40
+00:02:34,835 --> 00:02:38,763
+Whoever edited R1 swapped inside and outside.
+
+41
+00:02:39,580 --> 00:02:44,483
+This is one of the highest-yield CCNA troubleshooting traps on the exam.
+
+42
+00:02:44,533 --> 00:02:48,885
+Cisco NAT only translates packets that enter an interface marked
+
+43
+00:02:48,935 --> 00:02:52,874
+ip nat inside and exit an interface marked ip nat outside.
+
+44
+00:02:52,924 --> 00:02:56,107
+If those two labels are flipped, or even one is
+
+45
+00:02:56,157 --> 00:02:57,896
+missing, nothing matches —
+
+46
+00:02:57,946 --> 00:03:02,504
+R1 forwards private addresses straight out to the ISP untranslated!
+
+47
+00:03:02,554 --> 00:03:04,981
+Always verify three things in order:
+
+48
+00:03:05,031 --> 00:03:08,902
+the default route, the access list and overload rule, and
+
+49
+00:03:08,952 --> 00:03:11,653
+the inside and outside interface labels.
+
+50
+00:03:11,703 --> 00:03:15,161
+Now let's apply the smallest surgical repair on R1.
+
+51
+00:03:15,930 --> 00:03:21,942
+On R1, we enter configure terminal, jump into interface G0/0,
+
+52
+00:03:21,992 --> 00:03:24,227
+and type ip nat inside.
+
+53
+00:03:24,277 --> 00:03:29,693
+Next, interface G0/1, type ip nat outside, and hit end.
+
+54
+00:03:29,743 --> 00:03:31,581
+Just two commands —
+
+55
+00:03:31,631 --> 00:03:38,040
+we didn't touch the route, the access list, or the overload rule!
+
+56
+00:03:38,090 --> 00:03:41,816
+Now click PC1 and ping 198.51.100.10 —
+
+57
+00:03:41,866 --> 00:03:46,288
+four clean replies right back across the map!
+
+58
+00:03:46,338 --> 00:03:50,859
+Let's test HTTP with telnet 198.51.100.10 80 —
+
+59
+00:03:50,909 --> 00:03:51,809
+Open!
+
+60
+00:03:51,406 --> 00:03:56,324
+Let's also ping from PC2 so two office hosts share
+
+61
+00:03:56,374 --> 00:04:01,690
+the uplink, then check show ip nat translations on R1.
+
+62
+00:04:01,740 --> 00:04:03,578
+Look at that table:
+
+63
+00:04:03,628 --> 00:04:10,932
+both 192.168.1.10 and 192.168.1.11 now translate cleanly to public address
+
+64
+00:04:10,982 --> 00:04:14,708
+203.0.113.2 using unique port numbers!
+
+65
+00:04:15,530 --> 00:04:16,689
+Let's hit Grade —
+
+66
+00:04:16,739 --> 00:04:20,601
+Grade S, all five checks passed, and Maya Chen replies:
+
+67
+00:04:20,651 --> 00:04:22,663
+We're back online, thank you!
+
+68
+00:04:22,713 --> 00:04:26,006
+Lock in three rapid CCNA troubleshooting rules:
+
+69
+00:04:26,056 --> 00:04:31,198
+when the router reaches the web but hosts can't, suspect NAT immediately;
+
+70
+00:04:31,248 --> 00:04:36,390
+run show ip nat statistics first to verify inside and outside interfaces;
+
+71
+00:04:36,440 --> 00:04:42,151
+and always make the smallest surgical repair instead of rewriting working config.
+
+72
+00:04:42,870 --> 00:04:47,609
+Try fixing this exact broken network yourself free in your browser —
+
+73
+00:04:47,659 --> 00:04:49,299
+no install, no sign-up —
+
+74
+00:04:49,349 --> 00:04:51,764
+right at lab4net.com, linked below.
+
+75
+00:04:51,814 --> 00:04:55,074
+And if you want to build every CCNA 200-301 lab
+
+76
+00:04:55,124 --> 00:04:58,947
+from scratch step by step, click our full free hands-on
+
+77
+00:04:58,997 --> 00:05:03,666
+CCNA playlist right here on screen and jump straight into Lesson 1!
