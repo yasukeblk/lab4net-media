@@ -1,0 +1,66 @@
+name: Prune published media folders
+
+# 1-Click Manual Prune OR Weekly Safe Auto-Prune (only removes lesson-*/breakout-* folders
+# confirmed LIVE on YouTube for >= 5 days, then performs a clean orphan reset to reclaim
+# git history size while preserving workflows, scripts, index.html, robots.txt, and promo/).
+on:
+  schedule:
+    # Every Wednesday at 12:00 UTC (4:00 AM PST / 5:00 AM PDT)
+    - cron: '0 12 * * 3'
+  workflow_dispatch:
+    inputs:
+      folders:
+        description: 'Comma-separated folders to prune (e.g. "breakout-01" or "lesson-15,lesson-16"), or "auto" for 5+ day live YouTube videos'
+        required: true
+        default: 'auto'
+        type: string
+      min_age_days:
+        description: 'Minimum days live on YouTube before auto-pruning (ignored when explicit folders are given)'
+        required: false
+        default: '5'
+        type: string
+      dry_run:
+        description: 'Preview what would be pruned without deleting anything'
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prune-media
+  cancel-in-progress: false
+
+jobs:
+  prune:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Check and prune eligible media folders
+        id: prune
+        env:
+          FOLDERS: ${{ github.event.inputs.folders || 'auto' }}
+          MIN_AGE_DAYS: ${{ github.event.inputs.min_age_days || '5' }}
+          DRY_RUN: ${{ github.event.inputs.dry_run || 'false' }}
+        run: node scripts/prune-media.mjs
+
+      - name: Rebuild index and clean orphan-reset history
+        if: steps.prune.outputs.pruned != ''
+        run: |
+          node scripts/build-index.mjs
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout --orphan clean-main
+          git add -A
+          git commit -m "Prune published media folders: ${{ steps.prune.outputs.pruned }}"
+          git branch -D main || true
+          git branch -m main
+          git push --force origin main
