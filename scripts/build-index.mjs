@@ -26,6 +26,8 @@ function classify(name) {
   }
   if (n.endsWith('.srt')) return { role: 'Captions (.srt)', badge: 'srt', order: 3 };
   if (n.endsWith('.png') || n.endsWith('.jpg') || n.endsWith('.webp')) {
+    const qcm = /quiz_(\d+)_/i.exec(n);
+    if (qcm) return { role: `Quiz Card #${qcm[1]} (4:5)`, badge: 'img', order: 4 };
     if (n.includes('thumb_b')) return { role: 'Thumb B (A/B Test)', badge: 'img', order: 5 };
     if (n.includes('cover') || n.includes('vertical')) return { role: 'Vertical Cover (9:16)', badge: 'img', order: 6 };
     return { role: 'Thumb A (Primary)', badge: 'img', order: 4 };
@@ -40,6 +42,8 @@ function prettyFolder(name) {
   if (lm) return `CCNA Lesson ${Number(lm[1])}`;
   const bm = /^breakout-(\d+)$/i.exec(name);
   if (bm) return `Sunday Browse Breakout #${Number(bm[1])}`;
+  const qbm = /^quiz-bank-(\d+)$/i.exec(name);
+  if (qbm) return `CCNA Social Quiz Bank #${Number(qbm[1])}`;
   const qm = /^quiz-(\d+)$/i.exec(name);
   if (qm) return `CCNA Social Quiz #${Number(qm[1])}`;
   return name;
