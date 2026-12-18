@@ -1,0 +1,375 @@
+1
+00:00:00,250 --> 00:00:04,451
+Three Cisco routers, every single interface up and addressed, and
+
+2
+00:00:04,501 --> 00:00:08,048
+PC1 still gets Destination host unreachable at hop one.
+
+3
+00:00:08,098 --> 00:00:09,814
+Welcome to Static Routing —
+
+4
+00:00:09,864 --> 00:00:13,084
+and in two minutes I'm going to break this network
+
+5
+00:00:13,134 --> 00:00:16,484
+on purpose to show you the one-way routing trap that
+
+6
+00:00:16,534 --> 00:00:18,642
+fools almost every CCNA beginner.
+
+7
+00:00:19,350 --> 00:00:23,746
+Here's the ticket from Sam Novak in network engineering:
+
+8
+00:00:23,796 --> 00:00:26,683
+two offices linked by three routers —
+
+9
+00:00:26,733 --> 00:00:30,970
+R1 on the left, R2 in the middle, and R3 on the right.
+
+10
+00:00:31,020 --> 00:00:34,542
+Every cable and IP address is already set up.
+
+11
+00:00:34,592 --> 00:00:36,924
+Let's run show ip route on R1.
+
+12
+00:00:36,974 --> 00:00:37,956
+Look at that:
+
+13
+00:00:38,006 --> 00:00:41,211
+R1 only knows its own connected subnets —
+
+14
+00:00:41,261 --> 00:00:43,751
+192.168.1.0/24 and 10.0.12.0/30.
+
+15
+00:00:43,801 --> 00:00:47,800
+It has never even heard of PC2's subnet over on R3.
+
+16
+00:00:47,850 --> 00:00:51,769
+And after we test something fun, you can open this
+
+17
+00:00:51,819 --> 00:00:55,898
+exact lab free in your browser using the link below.
+
+18
+00:00:56,660 --> 00:00:59,913
+Out of the box, a Cisco router only knows networks
+
+19
+00:00:59,963 --> 00:01:02,885
+directly plugged into its own up interfaces —
+
+20
+00:01:02,935 --> 00:01:07,046
+marked C for connected with an administrative distance of zero,
+
+21
+00:01:07,096 --> 00:01:09,424
+plus L for its own/32 local address.
+
+22
+00:01:09,474 --> 00:01:12,727
+To teach it a distant network, you write one line:
+
+23
+00:01:12,777 --> 00:01:16,690
+ip route, the destination subnet, its mask, and the next-hop
+
+24
+00:01:16,740 --> 00:01:18,605
+IP of the neighboring router.
+
+25
+00:01:18,655 --> 00:01:22,833
+That installs an S route with an administrative distance of one.
+
+26
+00:01:22,883 --> 00:01:24,088
+Sounds easy, right?
+
+27
+00:01:24,138 --> 00:01:27,852
+Let's break it on purpose and run a quick CCNA trap test.
+
+28
+00:01:28,660 --> 00:01:33,193
+Let's build ONLY the outbound path to PC2.
+
+29
+00:01:33,243 --> 00:01:38,759
+On R1, we enter configuration mode and add ip route
+
+30
+00:01:38,809 --> 00:01:43,342
+192.168.3.0 255.255.255.0, via 10.0.12.2 —
+
+31
+00:01:43,392 --> 00:01:47,816
+that's R2's address on their shared link.
+
+32
+00:01:47,866 --> 00:01:54,691
+On R2, we add ip route 192.168.3.0 255.255.255.0, via 10.0.23.2
+
+33
+00:01:54,741 --> 00:01:56,546
+to hand it to R3.
+
+34
+00:01:56,596 --> 00:02:01,348
+Now pause for a three-second CCNA trap test:
+
+35
+00:02:01,398 --> 00:02:05,822
+R1 knows the way to PC2, R2 knows the way
+
+36
+00:02:05,872 --> 00:02:10,623
+to PC2, and R3 is directly connected to PC2.
+
+37
+00:02:10,673 --> 00:02:14,879
+When PC1 pings 192.168.3.10 right now —
+
+38
+00:02:14,929 --> 00:02:19,899
+does it succeed, say unreachable, or time out?
+
+39
+00:02:19,949 --> 00:02:21,972
+Let's fire it live!
+
+40
+00:02:22,022 --> 00:02:23,937
+Request timed out!
+
+41
+00:02:23,987 --> 00:02:25,683
+Look at the map:
+
+42
+00:02:25,733 --> 00:02:30,921
+the ping actually made it all the way across R1,
+
+43
+00:02:30,971 --> 00:02:32,994
+R2, and R3 to PC2 —
+
+44
+00:02:33,044 --> 00:02:38,014
+and then died on the return trip at R3 because
+
+45
+00:02:38,064 --> 00:02:42,270
+R3 has no route back to 192.168.1.0/24.
+
+46
+00:02:42,320 --> 00:02:46,089
+Routing is ALWAYS a two-way street.
+
+47
+00:02:46,900 --> 00:02:49,674
+Now look at R3 on the far right.
+
+48
+00:02:49,724 --> 00:02:52,938
+It only has one exit out of its LAN —
+
+49
+00:02:52,988 --> 00:02:53,909
+through R2.
+
+50
+00:02:53,959 --> 00:02:56,380
+That makes R3 a stub router.
+
+51
+00:02:56,430 --> 00:03:01,233
+Instead of typing every remote subnet by hand, you give
+
+52
+00:03:01,283 --> 00:03:03,086
+it one default route:
+
+53
+00:03:03,136 --> 00:03:07,057
+ip route 0.0.0.0 0.0.0.0, next hop 10.0.23.1.
+
+54
+00:03:07,107 --> 00:03:10,763
+In the routing table, that appears as S* —
+
+55
+00:03:10,813 --> 00:03:13,233
+your gateway of last resort.
+
+56
+00:03:13,283 --> 00:03:16,322
+And lock in two classic CCNA traps:
+
+57
+00:03:16,372 --> 00:03:21,969
+longest prefix match ALWAYS runs first, so a/24 always beats /0;
+
+58
+00:03:22,019 --> 00:03:26,910
+and your next-hop IP must always belong to the neighbor,
+
+59
+00:03:26,960 --> 00:03:29,116
+never your own interface.
+
+60
+00:03:29,940 --> 00:03:33,461
+Let's finish the loop cleanly.
+
+61
+00:03:33,511 --> 00:03:37,627
+On R1, we add the/30 transit link —
+
+62
+00:03:37,677 --> 00:03:43,698
+ip route 10.0.23.0 255.255.255.252, via 10.0.12.2 —
+
+63
+00:03:43,748 --> 00:03:50,006
+so R1 can reach R3 directly, and check show ip route.
+
+64
+00:03:50,056 --> 00:03:55,363
+On R2 in the middle, we add the return path —
+
+65
+00:03:55,413 --> 00:04:01,433
+ip route 192.168.1.0 255.255.255.0, via 10.0.12.1 —
+
+66
+00:04:01,483 --> 00:04:03,814
+and check its table.
+
+67
+00:04:03,864 --> 00:04:09,170
+Finally on stub router R3, one default route:
+
+68
+00:04:09,220 --> 00:04:13,931
+ip route 0.0.0.0 0.0.0.0, via 10.0.23.1.
+
+69
+00:04:13,981 --> 00:04:20,716
+Show ip route confirms S* and our gateway of last resort.
+
+70
+00:04:20,766 --> 00:04:23,573
+Now let's test from PC1:
+
+71
+00:04:23,623 --> 00:04:25,834
+ping 192.168.3.10 —
+
+72
+00:04:25,884 --> 00:04:34,285
+green round trip in three milliseconds, and Office to office lights up!
+
+73
+00:04:34,335 --> 00:04:40,118
+And tracert 192.168.3.10 proves every single hop:
+
+74
+00:04:40,168 --> 00:04:43,451
+R1, R2, R3, straight to PC2.
+
+75
+00:04:44,260 --> 00:04:45,547
+Let's click Grade —
+
+76
+00:04:45,597 --> 00:04:48,783
+six out of six checks passed, Grade S, and Sam
+
+77
+00:04:48,833 --> 00:04:51,598
+Novak confirms both offices are talking!
+
+78
+00:04:51,648 --> 00:04:54,201
+Three CCNA exam takeaways to lock in:
+
+79
+00:04:54,251 --> 00:04:58,493
+first, static routes carry an administrative distance of one;
+
+80
+00:04:58,543 --> 00:05:03,629
+second, Destination host unreachable usually points to a missing outbound
+
+81
+00:05:03,679 --> 00:05:07,850
+route, while Request timed out screams missing return route;
+
+82
+00:05:07,900 --> 00:05:12,705
+third, S* is a default route used only when no longer prefix matches.
+
+83
+00:05:12,755 --> 00:05:14,112
+Now it's your turn —
+
+84
+00:05:14,162 --> 00:05:18,263
+open this exact Static Routing lab free at lab4net.com with
+
+85
+00:05:18,313 --> 00:05:21,359
+the link below and see if you can earn Grade
+
+86
+00:05:21,409 --> 00:05:23,681
+S without touching a single hint.
+
+87
+00:05:24,500 --> 00:05:27,170
+Static routes are clean for three routers —
+
+88
+00:05:27,220 --> 00:05:30,902
+but what happens when Harbor Street grows to thirty routers
+
+89
+00:05:30,952 --> 00:05:33,621
+and a WAN link fails at two in the morning?
+
+90
+00:05:33,671 --> 00:05:36,531
+Next up in Lesson 16, we let the routers teach
+
+91
+00:05:36,581 --> 00:05:39,504
+each other automatically with Single-Area OSPF.
+
+92
+00:05:39,554 --> 00:05:42,477
+Click the next lesson on the left, or jump into
+
+93
+00:05:42,527 --> 00:05:45,513
+the full free CCNA course playlist on the right.
+
+94
+00:05:45,563 --> 00:05:46,968
+See you in the console!
