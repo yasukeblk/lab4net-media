@@ -1,0 +1,351 @@
+1
+00:00:00,250 --> 00:00:02,821
+Three offices wired in a triangle —
+
+2
+00:00:02,871 --> 00:00:04,019
+R1, R2, and R3 —
+
+3
+00:00:04,069 --> 00:00:06,789
+and right now PC1 can't reach anyone.
+
+4
+00:00:06,839 --> 00:00:11,432
+With static routes, you'd be hand-typing paths and backups all
+
+5
+00:00:11,482 --> 00:00:14,876
+day, and one cut cable would break everything.
+
+6
+00:00:14,926 --> 00:00:19,069
+Today we switch on Single-Area OSPF, break a neighbor on
+
+7
+00:00:19,119 --> 00:00:24,311
+purpose, and then literally cut a live link to watch OSPF heal itself.
+
+8
+00:00:25,030 --> 00:00:26,852
+Here's Sam Novak's ticket:
+
+9
+00:00:26,902 --> 00:00:31,459
+static routes won't scale across Harbor Street's three sites, so
+
+10
+00:00:31,509 --> 00:00:34,915
+bring the triangle up in OSPF area zero and keep
+
+11
+00:00:34,965 --> 00:00:36,714
+hellos off the user LANs.
+
+12
+00:00:36,764 --> 00:00:38,226
+Look at our topology:
+
+13
+00:00:38,276 --> 00:00:41,466
+R1, R2, and R3 each connect to one office LAN
+
+14
+00:00:41,516 --> 00:00:45,281
+on G0/0, plus two links to their neighboring routers.
+
+15
+00:00:45,331 --> 00:00:48,593
+Once we test two fun OSPF breaks, you can open
+
+16
+00:00:48,643 --> 00:00:52,696
+this exact lab free in your browser using the link below.
+
+17
+00:00:53,460 --> 00:00:55,380
+OSPF is a link-state protocol.
+
+18
+00:00:55,430 --> 00:00:59,058
+Instead of guessing hop by hop, routers greet each other
+
+19
+00:00:59,108 --> 00:01:03,326
+with Hello packets, flood link descriptions across area zero, and
+
+20
+00:01:03,376 --> 00:01:05,953
+build the exact same map of the network.
+
+21
+00:01:06,003 --> 00:01:10,091
+Each router then calculates the lowest-cost path and installs O
+
+22
+00:01:10,141 --> 00:01:13,112
+routes with an administrative distance of 110.
+
+23
+00:01:13,162 --> 00:01:15,870
+You turn it on with a process ID, a router
+
+24
+00:01:15,920 --> 00:01:20,532
+ID, wildcard network statements, and passive-interface on each user LAN
+
+25
+00:01:20,582 --> 00:01:22,503
+so hellos don't spam your PCs.
+
+26
+00:01:22,553 --> 00:01:26,246
+Now let's break it on purpose for a quick CCNA trap test.
+
+27
+00:01:27,060 --> 00:01:30,601
+On R1, we start OSPF process one, set its router
+
+28
+00:01:30,651 --> 00:01:35,165
+ID, advertise all three connected networks in area zero using
+
+29
+00:01:35,215 --> 00:01:38,980
+wildcard masks, and make its LAN interface passive.
+
+30
+00:01:39,030 --> 00:01:40,926
+Now watch what I do on R2:
+
+31
+00:01:40,976 --> 00:01:44,517
+I start OSPF process one, set its router ID, and
+
+32
+00:01:44,567 --> 00:01:48,183
+intentionally put the shared link to R1 in area 1
+
+33
+00:01:48,233 --> 00:01:49,754
+instead of area zero.
+
+34
+00:01:49,804 --> 00:01:52,297
+Quick three-second CCNA trap test:
+
+35
+00:01:52,347 --> 00:01:56,337
+both routers run OSPF process one on that shared link,
+
+36
+00:01:56,387 --> 00:01:58,881
+only the area number is different.
+
+37
+00:01:58,931 --> 00:02:01,126
+Do they still form a neighbor?
+
+38
+00:02:01,176 --> 00:02:04,118
+Let's check show ip ospf neighbor on R1!
+
+39
+00:02:04,168 --> 00:02:05,068
+Dead empty!
+
+40
+00:02:04,991 --> 00:02:08,906
+Process IDs are purely local and don't have to match,
+
+41
+00:02:08,956 --> 00:02:12,198
+but the area number MUST match on both ends.
+
+42
+00:02:12,248 --> 00:02:15,340
+Let's fix that one line on R2 back to area
+
+43
+00:02:15,390 --> 00:02:19,231
+zero, bring up R3 the same way, and check R1 again —
+
+44
+00:02:19,281 --> 00:02:20,181
+boom!
+
+45
+00:02:19,655 --> 00:02:23,121
+Both R2 and R3 snap straight to FULL adjacency.
+
+46
+00:02:23,940 --> 00:02:28,377
+Before we cut a live cable, lock in three OSPF exam favorites.
+
+47
+00:02:28,427 --> 00:02:32,936
+First, wildcard masks are simply the inverse of a subnet mask —
+
+48
+00:02:32,986 --> 00:02:36,120
+they match which local interfaces join OSPF.
+
+49
+00:02:36,170 --> 00:02:39,738
+Second, if you don't type a manual router ID, OSPF
+
+50
+00:02:39,788 --> 00:02:44,370
+picks the highest loopback, then the highest active physical IP.
+
+51
+00:02:44,420 --> 00:02:47,698
+Third, OSPF picks paths by lowest total cost —
+
+52
+00:02:47,748 --> 00:02:51,534
+and if a link dies, every router reruns shortest path
+
+53
+00:02:51,584 --> 00:02:53,705
+first and heals automatically.
+
+54
+00:02:53,755 --> 00:02:56,021
+Let's prove that live right now.
+
+55
+00:02:56,820 --> 00:03:00,752
+Look at R1's OSPF routes with show ip route ospf:
+
+56
+00:03:00,802 --> 00:03:05,060
+R1 learned PC2's LAN directly through R2 at cost two,
+
+57
+00:03:05,110 --> 00:03:08,798
+and PC3's LAN directly through R3 at cost two.
+
+58
+00:03:08,848 --> 00:03:10,423
+Watch PC1 ping PC2 —
+
+59
+00:03:10,473 --> 00:03:14,162
+straight across the direct link from R1 to R2.
+
+60
+00:03:14,212 --> 00:03:18,469
+Now let's simulate a cut cable at two in the morning:
+
+61
+00:03:18,519 --> 00:03:21,313
+on R1, we shut down its link to R2!
+
+62
+00:03:21,363 --> 00:03:23,914
+Check show ip route ospf again —
+
+63
+00:03:23,964 --> 00:03:29,034
+with zero manual edits, R1 automatically flips PC2's route over
+
+64
+00:03:29,084 --> 00:03:30,660
+to R3 at cost three.
+
+65
+00:03:30,710 --> 00:03:34,073
+Ping PC2 from PC1 again and watch the map:
+
+66
+00:03:34,123 --> 00:03:40,331
+traffic automatically detours around the triangle through R3 and stays alive!
+
+67
+00:03:40,381 --> 00:03:44,475
+Now let's bring R1's link back up with no shutdown,
+
+68
+00:03:44,525 --> 00:03:48,458
+confirm R2 and R3's tables, and ping PC3 from PC1
+
+69
+00:03:48,508 --> 00:03:50,164
+to verify every site.
+
+70
+00:03:50,980 --> 00:03:52,232
+Let's hit Grade —
+
+71
+00:03:52,282 --> 00:03:55,910
+five out of five checks passed, Grade S, and Sam
+
+72
+00:03:55,960 --> 00:03:58,438
+Novak says OSPF is up everywhere!
+
+73
+00:03:58,488 --> 00:04:01,273
+Three CCNA exam takeaways to lock in:
+
+74
+00:04:01,323 --> 00:04:05,716
+first, OSPF has an administrative distance of 110 and uses
+
+75
+00:04:05,766 --> 00:04:07,172
+cost as its metric;
+
+76
+00:04:07,222 --> 00:04:12,075
+second, area numbers must match to form neighbors, while process
+
+77
+00:04:12,125 --> 00:04:13,531
+IDs are local only;
+
+78
+00:04:13,581 --> 00:04:20,732
+third, passive-interface stops Hellos toward user PCs while still advertising that LAN subnet.
+
+79
+00:04:20,782 --> 00:04:25,022
+Now try this exact triangle lab free at lab4net.com with
+
+80
+00:04:25,072 --> 00:04:29,696
+the link below and see if you can earn Grade S without hints.
+
+81
+00:04:30,500 --> 00:04:33,044
+OSPF is up and healing automatically —
+
+82
+00:04:33,094 --> 00:04:36,458
+but what happens when you change a router ID after
+
+83
+00:04:36,508 --> 00:04:41,782
+OSPF is already running, or accidentally make a router-to-router link passive?
+
+84
+00:04:41,832 --> 00:04:44,854
+Next up in Lesson 17, we dig into OSPF Router
+
+85
+00:04:44,904 --> 00:04:46,698
+IDs and Passive Interfaces.
+
+86
+00:04:46,748 --> 00:04:49,838
+Click the next lesson on the left, or open the
+
+87
+00:04:49,888 --> 00:04:52,364
+full free CCNA playlist on the right.
+
+88
+00:04:52,414 --> 00:04:53,934
+See you in the console!
