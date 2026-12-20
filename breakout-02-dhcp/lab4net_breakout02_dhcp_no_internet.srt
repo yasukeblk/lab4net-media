@@ -1,0 +1,359 @@
+1
+00:00:00,250 --> 00:00:03,955
+PC1 has a real DHCP address, pings PC2 across the
+
+2
+00:00:04,005 --> 00:00:06,484
+office in under one millisecond —
+
+3
+00:00:06,534 --> 00:00:08,476
+and yet has ZERO internet!
+
+4
+00:00:08,526 --> 00:00:13,227
+Every helpdesk tech and CCNA beginner hits this exact mystery.
+
+5
+00:00:13,277 --> 00:00:17,672
+Watch what happens when PC1 tries to reach the web server:
+
+6
+00:00:17,722 --> 00:00:19,971
+Destination host unreachable —
+
+7
+00:00:20,021 --> 00:00:21,733
+from PC1's OWN address!
+
+8
+00:00:21,783 --> 00:00:23,266
+Let's hunt down why.
+
+9
+00:00:23,990 --> 00:00:27,520
+Here's the ticket from Alex Romero at the branch office:
+
+10
+00:00:27,570 --> 00:00:31,164
+the PCs renewed their addresses this morning and got IPs,
+
+11
+00:00:31,214 --> 00:00:33,594
+but nothing outside the office works —
+
+12
+00:00:33,644 --> 00:00:36,087
+even though router R1 itself is online.
+
+13
+00:00:36,137 --> 00:00:37,110
+Look at our map:
+
+14
+00:00:37,160 --> 00:00:40,179
+PC1 and PC2 plug into SW1, which connects to R1,
+
+15
+00:00:40,229 --> 00:00:42,417
+then out to the ISP and web server.
+
+16
+00:00:42,467 --> 00:00:47,084
+Want to try solving this broken network yourself before I reveal the fix?
+
+17
+00:00:47,134 --> 00:00:50,280
+Pause right here, open the free browser lab in the
+
+18
+00:00:50,330 --> 00:00:54,947
+description, and jump straight to the Solution chapter when you're ready!
+
+19
+00:00:55,700 --> 00:00:58,854
+Whenever a PC can ping its neighbors on the local
+
+20
+00:00:58,904 --> 00:01:03,497
+LAN, yet can't reach anything on the internet, think Layer 3 exit door:
+
+21
+00:01:03,547 --> 00:01:04,804
+the Default Gateway.
+
+22
+00:01:04,854 --> 00:01:08,597
+A PC only talks directly to devices inside its own subnet.
+
+23
+00:01:08,647 --> 00:01:13,436
+For EVERY remote destination, it sends the packet to its default gateway —
+
+24
+00:01:13,486 --> 00:01:15,070
+usually the local router.
+
+25
+00:01:15,120 --> 00:01:18,078
+And when DHCP hands out an IP address, it ALSO
+
+26
+00:01:18,128 --> 00:01:20,497
+hands out the default gateway option.
+
+27
+00:01:20,547 --> 00:01:23,571
+If that one option is wrong, your PC gets stuck
+
+28
+00:01:23,621 --> 00:01:25,009
+inside its own office.
+
+29
+00:01:25,059 --> 00:01:26,971
+Let's check the evidence live.
+
+30
+00:01:27,780 --> 00:01:30,486
+Step one of real troubleshooting:
+
+31
+00:01:30,536 --> 00:01:31,571
+never guess —
+
+32
+00:01:31,621 --> 00:01:33,909
+check ipconfig on PC1 first!
+
+33
+00:01:33,959 --> 00:01:35,329
+Look right there:
+
+34
+00:01:35,379 --> 00:01:39,170
+PC1 got a valid office IP and subnet mask, but
+
+35
+00:01:39,220 --> 00:01:41,675
+its Default Gateway says .254!
+
+36
+00:01:41,725 --> 00:01:46,434
+Now compare that with R1's actual LAN address on our map:
+
+37
+00:01:46,484 --> 00:01:48,605
+R1's G0/0 is .1, NOT .254!
+
+38
+00:01:48,655 --> 00:01:54,701
+That's why PC1 yelled Destination host unreachable from its OWN address —
+
+39
+00:01:54,751 --> 00:01:59,126
+it ARPed for a ghost gateway that doesn't even exist.
+
+40
+00:01:59,176 --> 00:02:03,385
+Let's jump onto R1 and check show ip dhcp binding —
+
+41
+00:02:03,435 --> 00:02:07,476
+sure enough, both PC1 and PC2 hold active leases.
+
+42
+00:02:07,526 --> 00:02:11,317
+Now run show running-config filtered for DHCP:
+
+43
+00:02:11,367 --> 00:02:12,820
+caught red-handed!
+
+44
+00:02:12,870 --> 00:02:17,997
+Inside the OFFICE pool, default-router was set to .254 instead
+
+45
+00:02:18,047 --> 00:02:20,001
+of R1's real .1 address.
+
+46
+00:02:20,820 --> 00:02:24,450
+Before we apply our one-line fix, lock in two huge
+
+47
+00:02:24,500 --> 00:02:27,467
+CCNA and helpdesk rules about Cisco DHCP.
+
+48
+00:02:27,517 --> 00:02:31,294
+First, DHCP runs a four-step handshake called DORA —
+
+49
+00:02:31,344 --> 00:02:34,164
+Discover, Offer, Request, Acknowledge —
+
+50
+00:02:34,214 --> 00:02:38,505
+and the default-router command in the pool sets DHCP Option
+
+51
+00:02:38,555 --> 00:02:40,272
+3, the client's gateway.
+
+52
+00:02:40,322 --> 00:02:41,222
+Second —
+
+53
+00:02:40,910 --> 00:02:43,436
+and THIS trips up almost everyone —
+
+54
+00:02:43,486 --> 00:02:47,336
+changing a DHCP pool on the router does NOT instantly
+
+55
+00:02:47,386 --> 00:02:50,059
+update PCs that already hold a lease.
+
+56
+00:02:50,109 --> 00:02:53,371
+Let's prove that live with a quick trap test!
+
+57
+00:02:54,180 --> 00:02:55,976
+Welcome to the Solution!
+
+58
+00:02:56,026 --> 00:02:59,590
+On R1, we enter the OFFICE DHCP pool and update
+
+59
+00:02:59,640 --> 00:03:03,050
+default-router to R1's real .1 LAN interface.
+
+60
+00:03:03,100 --> 00:03:06,434
+Now pause for a three-second CCNA trap test:
+
+61
+00:03:06,484 --> 00:03:08,741
+the DHCP pool on R1 is fixed —
+
+62
+00:03:08,791 --> 00:03:12,279
+so if PC1 pings the web server right now, does
+
+63
+00:03:12,329 --> 00:03:15,355
+it suddenly work, or does it STILL fail?
+
+64
+00:03:15,405 --> 00:03:16,305
+Let's test!
+
+65
+00:03:16,250 --> 00:03:17,354
+It STILL fails!
+
+66
+00:03:17,404 --> 00:03:22,199
+Because PC1 is still clinging to its old lease until it renews.
+
+67
+00:03:22,249 --> 00:03:24,813
+Let's run ipconfig /renew on PC1 —
+
+68
+00:03:24,863 --> 00:03:29,120
+boom, Default Gateway flips straight to R1's .1 address!
+
+69
+00:03:29,170 --> 00:03:33,580
+Let's renew PC2 as well so the whole branch gets the fix —
+
+70
+00:03:33,630 --> 00:03:36,348
+Automatic addresses lights up green!
+
+71
+00:03:36,398 --> 00:03:38,886
+Now ping the web server from PC1:
+
+72
+00:03:38,936 --> 00:03:44,808
+green replies in three milliseconds, and Internet for the branch turns green!
+
+73
+00:03:45,620 --> 00:03:46,836
+Let's hit Grade —
+
+74
+00:03:46,886 --> 00:03:50,634
+seven out of seven checks passed, Grade S, and Alex
+
+75
+00:03:50,684 --> 00:03:53,762
+Romero confirms the branch is back online!
+
+76
+00:03:53,812 --> 00:03:58,081
+Three takeaways to lock in for your CCNA and real IT jobs:
+
+77
+00:03:58,131 --> 00:04:02,847
+first, local pings passing while remote pings fail usually means
+
+78
+00:04:02,897 --> 00:04:05,304
+a bad or missing Default Gateway;
+
+79
+00:04:05,354 --> 00:04:09,921
+second, in Cisco IOS DHCP pools, default-router sets Option 3;
+
+80
+00:04:09,971 --> 00:04:14,390
+third, fixing a DHCP pool never fixes existing clients until
+
+81
+00:04:14,440 --> 00:04:16,102
+they renew their lease!
+
+82
+00:04:16,152 --> 00:04:20,571
+Try fixing this exact branch outage free at lab4net.com with
+
+83
+00:04:20,621 --> 00:04:23,996
+the link below and see if you can hit Grade S.
+
+84
+00:04:24,820 --> 00:04:27,515
+Ready for another real-world Cisco mystery?
+
+85
+00:04:27,565 --> 00:04:31,472
+In our previous Breakout challenge, the router itself can ping
+
+86
+00:04:31,522 --> 00:04:34,982
+the internet, yet every single PC in the office fails —
+
+87
+00:04:35,032 --> 00:04:36,769
+even with the right gateway!
+
+88
+00:04:36,819 --> 00:04:40,025
+Click that challenge on the left, or start our full
+
+89
+00:04:40,075 --> 00:04:43,024
+free CCNA 200-301 hands-on course on the right.
+
+90
+00:04:43,074 --> 00:04:44,492
+See you in the console!
