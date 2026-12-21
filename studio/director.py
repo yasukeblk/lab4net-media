@@ -138,6 +138,34 @@ html, body { overflow: hidden !important; }
   font-size: 20px; line-height: 1.45; font-weight: 600;
   color: #F4F6FA; white-space: pre-wrap;
 }
+
+/* Screen-Studio-style Animated Cursor & Click Ripple */
+#__l4n_cursor {
+  position: fixed; left: 0; top: 0; z-index: 999998;
+  width: 30px; height: 30px; pointer-events: none;
+  opacity: 0;
+  transform: translate3d(-80px, -80px, 0) scale(1);
+  transition: transform 0.42s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.22s ease;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, 0.65));
+}
+#__l4n_cursor.show { opacity: 1; }
+#__l4n_cursor.clicking { transform: var(--cur-pos, translate3d(0,0,0)) scale(0.84) !important; transition-duration: 0.09s; }
+#__l4n_ripple {
+  position: fixed; left: 0; top: 0; z-index: 999997;
+  width: 44px; height: 44px; margin-left: -22px; margin-top: -22px;
+  border-radius: 50%; pointer-events: none;
+  border: 2.5px solid #6C9BFF;
+  background: rgba(108, 155, 255, 0.22);
+  opacity: 0; transform: scale(0.25);
+}
+#__l4n_ripple.pulse {
+  animation: l4nRipple 0.48s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+#__l4n_ripple.ok { border-color: #45C08A; background: rgba(69, 192, 138, 0.24); }
+@keyframes l4nRipple {
+  0%   { opacity: 0.95; transform: scale(0.25); }
+  100% { opacity: 0; transform: scale(1.45); }
+}
 """
 
 # ---------------------------------------------------------------------------
@@ -205,7 +233,7 @@ html, body { width: 1080px !important; height: 1920px !important; overflow: hidd
   transition: transform 0.62s cubic-bezier(0.22, 1, 0.36, 1) !important;
   transform-origin: 50% 50%;
 }
-.con, #ws-con {
+.con, #ws-con, #ws-console {
   flex: 1 1 auto !important; min-height: 0 !important;
   transition: all 0.55s cubic-bezier(0.22, 1, 0.36, 1) !important;
 }
@@ -307,6 +335,41 @@ DIRECTOR_INIT_JS = r"""
   ensure('__l4n_chapter', '<span class="dot"></span><span class="txt"></span>');
   ensure('__l4n_callout', '<div class="ck"></div><div class="ct"></div>');
   ensure('__l4n_proof', '<div class="pk"></div><pre></pre>');
+  ensure('__l4n_cursor',
+    '<svg viewBox="0 0 28 28" width="28" height="28"><path d="M5 3l17 11.2-7.5 1.7-3.4 7.1L5 3z" fill="#FFFFFF" stroke="#0B0E14" stroke-width="2.1" stroke-linejoin="round"/></svg>'
+  );
+  ensure('__l4n_ripple', '');
+
+  window.__l4nCursorMove = (x, y) => {
+    const cur = document.getElementById('__l4n_cursor');
+    if (!cur) return;
+    const pos = `translate3d(${x.toFixed(1)}px, ${y.toFixed(1)}px, 0)`;
+    cur.style.setProperty('--cur-pos', pos);
+    cur.style.transform = pos + ' scale(1)';
+    cur.classList.add('show');
+  };
+
+  window.__l4nCursorClick = (x, y, okColor = false) => {
+    const cur = document.getElementById('__l4n_cursor');
+    const rip = document.getElementById('__l4n_ripple');
+    if (cur) {
+      window.__l4nCursorMove(x, y);
+      cur.classList.add('clicking');
+      setTimeout(() => cur.classList.remove('clicking'), 130);
+    }
+    if (rip) {
+      rip.className = okColor ? 'ok' : '';
+      rip.style.left = x.toFixed(1) + 'px';
+      rip.style.top = y.toFixed(1) + 'px';
+      void rip.offsetWidth;
+      rip.classList.add('pulse');
+    }
+  };
+
+  window.__l4nCursorHide = () => {
+    const cur = document.getElementById('__l4n_cursor');
+    if (cur) cur.classList.remove('show');
+  };
 
   window.__l4nSetCurtain = (on) => {
     document.getElementById('__l4n_curtain').style.display = on ? 'block' : 'none';
@@ -347,7 +410,9 @@ DIRECTOR_INIT_JS = r"""
       app.style.transform = 'translate3d(0px, 0px, 0px) scale(1)';
       return;
     }
-    const target = document.querySelector(selector);
+    const target =
+      document.querySelector(selector) ||
+      (selector === '.con' ? document.querySelector('#ws-console, .console') : null);
     if (!target) return;
     let ox = 0, oy = 0, cur = target;
     while (cur && cur !== app && cur !== document.body) {
@@ -576,6 +641,24 @@ class SceneDirector:
         if sfx and text:
             self.log_sfx(sfx)
         self.page.evaluate("([k, c, t]) => window.__l4nProofCard(k, c, t)", [kind, kicker, text])
+
+    def glide_click(self, locator_or_selector, *, ok_ripple: bool = False, sfx: str | None = "pop_callout"):
+        """Smoothly glide the animated cursor to an element, pulse click ripple, and click it."""
+        loc = self.page.locator(locator_or_selector).first if isinstance(locator_or_selector, str) else locator_or_selector
+        box = loc.bounding_box()
+        if box:
+            cx = box["x"] + box["width"] * 0.5
+            cy = box["y"] + box["height"] * 0.5
+            self.page.evaluate("([x, y]) => window.__l4nCursorMove(x, y)", [cx, cy])
+            self.page.wait_for_timeout(390)
+            if sfx:
+                self.log_sfx(sfx)
+            self.page.evaluate("([x, y, ok]) => window.__l4nCursorClick(x, y, ok)", [cx, cy, ok_ripple])
+            self.page.wait_for_timeout(90)
+        loc.click()
+
+    def hide_cursor(self):
+        self.page.evaluate("() => window.__l4nCursorHide()")
 
     def type_cmd(self, cmd: str, char_ms: int = 34, with_sfx: bool = True):
         inp = self.page.locator(".con__input")
