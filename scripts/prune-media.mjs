@@ -13,7 +13,7 @@ import path from 'node:path';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const CHANNEL_ID = 'UCL6wfEQulHIG-4uQJQzv-yg';
 const PLAYLIST_ID = 'PLA56D_-IaDOs';
-const PROTECTED = new Set(['.git', '.github', 'scripts', 'promo', 'node_modules']);
+const PROTECTED = new Set(['.git', '.github', 'scripts', 'studio', 'promo', 'node_modules']);
 
 const FOLDERS_ARG = (process.env.FOLDERS || 'auto').trim();
 const MIN_AGE_DAYS = Math.max(0, Number(process.env.MIN_AGE_DAYS ?? 5));

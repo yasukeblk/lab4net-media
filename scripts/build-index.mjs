@@ -6,7 +6,7 @@ import path from 'node:path';
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), '..');
 const BASE_URL = 'https://yasukeblk.github.io/lab4net-media';
 const REPO_URL = 'https://github.com/yasukeblk/lab4net-media';
-const IGNORE_DIRS = new Set(['.git', '.github', 'scripts', 'node_modules']);
+const IGNORE_DIRS = new Set(['.git', '.github', 'scripts', 'studio', 'node_modules']);
 
 function fmtSize(bytes) {
   if (bytes >= 1e6) return (bytes / 1e6).toFixed(1) + ' MB';
