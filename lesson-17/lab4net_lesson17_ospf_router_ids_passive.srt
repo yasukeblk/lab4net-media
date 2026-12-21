@@ -1,0 +1,407 @@
+1
+00:00:00,360 --> 00:00:02,360
+Someone just plugged a rogue router into this
+
+2
+00:00:02,520 --> 00:00:05,960
+office LAN — and OSPF welcomed it right in!
+
+3
+00:00:06,040 --> 00:00:08,520
+Look at R1's neighbor table: an unauthorized
+
+4
+00:00:08,680 --> 00:00:12,120
+neighbor on G0/0 is already FULL, and over on
+
+5
+00:00:12,200 --> 00:00:15,000
+R2, it has injected a fake route straight into
+
+6
+00:00:15,080 --> 00:00:16,200
+the company routing table.
+
+7
+00:00:16,920 --> 00:00:20,120
+Today we lock down predictable OSPF router IDs,
+
+8
+00:00:20,320 --> 00:00:23,400
+trigger two classic CCNA traps on purpose, and
+
+9
+00:00:23,520 --> 00:00:25,480
+kick that rogue router off the network.
+
+10
+00:00:26,070 --> 00:00:28,950
+Here's Sam Novak's ticket: a rogue router on
+
+11
+00:00:29,030 --> 00:00:32,630
+R1's user LAN is injecting routes into OSPF, and
+
+12
+00:00:32,710 --> 00:00:36,150
+neither R1 nor R2 has a fixed router ID.
+
+13
+00:00:36,390 --> 00:00:39,670
+Look at our topology: PC1 and that ROGUE router
+
+14
+00:00:39,830 --> 00:00:44,550
+both sit on SW1 behind R1's user port G0/0,
+
+15
+00:00:44,670 --> 00:00:47,830
+while R1 and R2 peer over their dedicated uplink
+
+16
+00:00:47,950 --> 00:00:52,070
+on G0/1. We're fixing both issues live — and
+
+17
+00:00:52,150 --> 00:00:54,390
+once we hit Grade S, you can run this exact
+
+18
+00:00:54,470 --> 00:00:57,270
+lab free in your browser using the link below.
+
+19
+00:00:57,860 --> 00:01:00,340
+Before we touch the console, lock in two
+
+20
+00:01:00,580 --> 00:01:02,740
+high-value CCNA rules.
+
+21
+00:01:02,940 --> 00:01:06,580
+First, how OSPF picks a router ID: a manual
+
+22
+00:01:06,660 --> 00:01:09,700
+router-id command always wins, followed by the
+
+23
+00:01:09,900 --> 00:01:12,660
+highest loopback IP, and finally the highest
+
+24
+00:01:12,740 --> 00:01:15,460
+active physical interface IP — and changing it
+
+25
+00:01:15,500 --> 00:01:17,940
+on a live router does nothing until you run
+
+26
+00:01:18,020 --> 00:01:20,300
+clear ip ospf process.
+
+27
+00:01:20,660 --> 00:01:24,100
+Second, passive-interface stops OSPF Hellos on
+
+28
+00:01:24,180 --> 00:01:26,660
+user ports so rogue routers cannot form
+
+29
+00:01:26,900 --> 00:01:28,980
+neighbors, while still advertising that LAN
+
+30
+00:01:29,060 --> 00:01:30,820
+subnet to legitimate routers.
+
+31
+00:01:31,440 --> 00:01:34,640
+Let's test trap number one live on R1.
+
+32
+00:01:34,960 --> 00:01:38,000
+Show ip protocols confirms R1 automatically
+
+33
+00:01:38,080 --> 00:01:41,120
+grabbed its highest physical IP as its router ID
+
+34
+00:01:41,440 --> 00:01:43,720
+— and zero interfaces are passive.
+
+35
+00:01:44,000 --> 00:01:45,760
+Now watch what happens when we configure
+
+36
+00:01:45,840 --> 00:01:50,560
+router-id 1.1.1.1 under router ospf 1.
+
+37
+00:01:50,880 --> 00:01:54,160
+IOS immediately prints a warning: reload or use
+
+38
+00:01:54,240 --> 00:01:57,400
+clear ip ospf process for this to take effect!
+
+39
+00:01:57,680 --> 00:02:01,040
+Sure enough, show ip ospf still shows the old
+
+40
+00:02:01,120 --> 00:02:05,360
+ID. Now run clear ip ospf process: neighbors
+
+41
+00:02:05,440 --> 00:02:08,240
+briefly bounce, and R1 immediately adopts
+
+42
+00:02:08,320 --> 00:02:14,160
+1.1.1.1. Let's apply 2.2.2.2 and clear OSPF
+
+43
+00:02:14,240 --> 00:02:16,000
+cleanly on R2 as well.
+
+44
+00:02:16,650 --> 00:02:19,130
+Quick three-second CCNA trap test!
+
+45
+00:02:19,370 --> 00:02:26,570
+A router has G0/0 at 192.168.1.99, Loopback 0 at
+
+46
+00:02:26,650 --> 00:02:32,170
+10.66.66.1, and no manual router-id command.
+
+47
+00:02:32,250 --> 00:02:35,050
+Which router ID does OSPF choose?
+
+48
+00:02:35,130 --> 00:02:37,770
+Three... two... one...
+
+49
+00:02:37,850 --> 00:02:42,810
+10.66.66.1! Loopback interfaces always beat
+
+50
+00:02:42,890 --> 00:02:45,450
+physical interfaces — even when the physical IP
+
+51
+00:02:45,530 --> 00:02:47,050
+is numerically higher.
+
+52
+00:02:47,170 --> 00:02:48,890
+That's why the rogue router showed up as
+
+53
+00:02:48,970 --> 00:02:53,210
+10.66.66.1 in R1's neighbor table!
+
+54
+00:02:53,830 --> 00:02:56,550
+Now for trap number two — the safe enterprise
+
+55
+00:02:56,630 --> 00:02:59,030
+pattern is passive-interface default.
+
+56
+00:02:59,510 --> 00:03:00,870
+Watch what happens when we type
+
+57
+00:03:00,950 --> 00:03:04,350
+passive-interface default on R1 and R2.
+
+58
+00:03:04,886 --> 00:03:07,670
+Boom — the rogue neighbor drops immediately, but
+
+59
+00:03:07,750 --> 00:03:10,150
+R1 and R2 just dropped each other too!
+
+60
+00:03:10,550 --> 00:03:13,510
+Show ip ospf neighbor is completely empty
+
+61
+00:03:13,590 --> 00:03:15,750
+because every port went silent.
+
+62
+00:03:15,870 --> 00:03:18,470
+That's why passive-interface default is always a
+
+63
+00:03:18,550 --> 00:03:21,910
+two-step move: now re-enable Hellos only on the
+
+64
+00:03:22,070 --> 00:03:23,830
+router-to-router uplink with no
+
+65
+00:03:23,910 --> 00:03:27,510
+passive-interface G0/1 on R1 and R2.
+
+66
+00:03:27,910 --> 00:03:31,083
+Instantly, R1 and R2 come right back to FULL —
+
+67
+00:03:31,137 --> 00:03:33,270
+while the rogue router stays locked out.
+
+68
+00:03:33,860 --> 00:03:35,940
+Look at what that two-line design achieves
+
+69
+00:03:36,020 --> 00:03:36,980
+across the network.
+
+70
+00:03:37,460 --> 00:03:41,620
+R1's user LAN port G0/0 is passive, putting a
+
+71
+00:03:41,700 --> 00:03:44,900
+hard wall against any rogue OSPF Hellos coming
+
+72
+00:03:44,980 --> 00:03:49,060
+off SW1. Meanwhile, R1 and R2 keep talking
+
+73
+00:03:49,140 --> 00:03:54,820
+across G0/1 using clean router IDs 1.1.1.1 and
+
+74
+00:03:54,900 --> 00:03:59,460
+2.2.2.2 — and notice the key CCNA distinction:
+
+75
+00:03:59,540 --> 00:04:03,700
+R1 still advertises PC1's user LAN subnet to R2,
+
+76
+00:04:03,780 --> 00:04:06,900
+so real user traffic flows normally end to end.
+
+77
+00:04:07,520 --> 00:04:10,160
+Let's verify all three outcomes like a real
+
+78
+00:04:10,240 --> 00:04:14,560
+network engineer. On R1, show ip ospf neighbor
+
+79
+00:04:14,720 --> 00:04:20,880
+shows only R2 at 2.2.2.2 on G0/1 — zero rogue
+
+80
+00:04:20,960 --> 00:04:24,160
+neighbors — and show ip protocols confirms
+
+81
+00:04:24,240 --> 00:04:29,880
+router ID 1.1.1.1 with G0/0 listed as passive.
+
+82
+00:04:30,080 --> 00:04:33,760
+Over on R2, show ip route proves the rogue route
+
+83
+00:04:33,840 --> 00:04:36,960
+is completely gone, yet R1's user LAN route is
+
+84
+00:04:37,080 --> 00:04:41,600
+still installed! Finally, from PC1 we ping PC2 —
+
+85
+00:04:41,680 --> 00:04:43,760
+watch the green packets glide straight across
+
+86
+00:04:43,840 --> 00:04:46,720
+both routers — and click Grade: six of six
+
+87
+00:04:46,800 --> 00:04:48,880
+checks resolved, Grade S!
+
+88
+00:04:49,450 --> 00:04:54,410
+Three CCNA exam rules to lock in: first, OSPF
+
+89
+00:04:54,490 --> 00:04:57,810
+picks router IDs in strict order — manual,
+
+90
+00:04:57,930 --> 00:05:00,490
+highest loopback, then highest active interface
+
+91
+00:05:00,730 --> 00:05:04,330
+— and changes need clear ip ospf process;
+
+92
+00:05:04,410 --> 00:05:07,450
+second, passive-interface stops Hellos without
+
+93
+00:05:07,530 --> 00:05:10,810
+hiding the subnet; third, pair passive-interface
+
+94
+00:05:10,890 --> 00:05:13,370
+default with no passive-interface on your router
+
+95
+00:05:13,450 --> 00:05:14,100
+uplinks.
+
+96
+00:05:14,650 --> 00:05:18,250
+Try this exact lab free at lab4net.com using the
+
+97
+00:05:18,330 --> 00:05:21,690
+link below. Next up in Lesson 18, we wire
+
+98
+00:05:21,770 --> 00:05:24,570
+multiple routers onto one shared switch to watch
+
+99
+00:05:24,650 --> 00:05:28,250
+OSPF DR and BDR elections live — click the next
+
+100
+00:05:28,410 --> 00:05:31,210
+lesson on the left, or open the full CCNA course
+
+101
+00:05:31,290 --> 00:05:32,650
+playlist on the right.
+
+102
+00:05:32,730 --> 00:05:33,850
+See you in the console!
