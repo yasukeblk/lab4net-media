@@ -117,6 +117,14 @@ RULES: list[tuple[re.Pattern, object]] = [
     # 5. Loopback / Port-Channel shorthand (Lo0, Po1)
     (re.compile(r"\b(Lo)(\d+)\b"), lambda m: f"loopback {_digits_spoken(m.group(2))}"),
     (re.compile(r"\b(Po)(\d+)\b"), lambda m: f"port-channel {m.group(2)}"),
+    # 5b. Natural spoken device names (R1 -> Router 1, SW1 -> Switch 1, etc.; preserves R1/SW1 in captions!)
+    (re.compile(r"\bDSW(\d+)('s)?\b"), lambda m: f"Distribution Switch {m.group(1)}{m.group(2) or ''}"),
+    (re.compile(r"\bASW(\d+)('s)?\b"), lambda m: f"Access Switch {m.group(1)}{m.group(2) or ''}"),
+    (re.compile(r"\bMLS(\d+)('s)?\b"), lambda m: f"Multilayer Switch {m.group(1)}{m.group(2) or ''}"),
+    (re.compile(r"\bSW(\d+)('s)?\b"), lambda m: f"Switch {m.group(1)}{m.group(2) or ''}"),
+    (re.compile(r"\bFW(\d+)('s)?\b"), lambda m: f"Firewall {m.group(1)}{m.group(2) or ''}"),
+    (re.compile(r"\bAP(\d+)('s)?\b"), lambda m: f"Access Point {m.group(1)}{m.group(2) or ''}"),
+    (re.compile(r"\bR(\d+)('s)?\b"), lambda m: f"Router {m.group(1)}{m.group(2) or ''}"),
     # 6. CLI slash flags & Cisco status tokens
     (re.compile(r"\bipconfig\s+/(renew|release|all|flushdns)\b", re.IGNORECASE),
      lambda m: f"ipconfig slash {m.group(1).lower()}"),

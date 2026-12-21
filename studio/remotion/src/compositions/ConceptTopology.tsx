@@ -116,8 +116,16 @@ export const ConceptTopology: React.FC<ConceptTopologyProps> = ({
       >
         <svg viewBox="0 0 1600 500" width="100%" height="100%">
           <defs>
-            <filter id="glowSoft" x="-40%" y="-40%" width="180%" height="180%">
-              <feGaussianBlur stdDeviation="6" result="blur" />
+            {/* userSpaceOnUse prevents Chromium from collapsing 0-height horizontal/vertical <line> filters! */}
+            <filter
+              id="glowSoft"
+              filterUnits="userSpaceOnUse"
+              x="-120"
+              y="-120"
+              width="1840"
+              height="740"
+            >
+              <feGaussianBlur stdDeviation="5.5" result="blur" />
               <feMerge>
                 <feMergeNode in="blur" />
                 <feMergeNode in="SourceGraphic" />
@@ -140,9 +148,9 @@ export const ConceptTopology: React.FC<ConceptTopologyProps> = ({
             const y2 = interpolate(drawProg, [0, 1], [a.y, b.y]);
 
             const isCut =
-              lk.state === "cut" || (lk.cutAtSec !== undefined && sec >= lk.cutAtSec);
+              lk.state === "cut" || (lk.cutAtSec != null && sec >= lk.cutAtSec);
             const isHealed =
-              lk.healAtSec !== undefined && sec >= lk.healAtSec && !isCut;
+              lk.healAtSec != null && sec >= lk.healAtSec && !isCut;
 
             const stroke = isCut
               ? COLORS.bad
@@ -154,6 +162,8 @@ export const ConceptTopology: React.FC<ConceptTopologyProps> = ({
 
             const mx = (a.x + b.x) / 2;
             const my = (a.y + b.y) / 2;
+            // Place link labels cleanly below the line so moving packet labels above never collide
+            const lblY = my + 26;
 
             return (
               <g key={`${lk.from}-${lk.to}-${idx}`}>
@@ -172,21 +182,21 @@ export const ConceptTopology: React.FC<ConceptTopologyProps> = ({
                 {lk.label && (
                   <g opacity={drawProg}>
                     <rect
-                      x={mx - 88}
-                      y={my - 54}
-                      width={176}
+                      x={mx - 92}
+                      y={lblY}
+                      width={184}
                       height={30}
                       rx={15}
-                      fill={isCut ? "rgba(56,14,20,0.94)" : "rgba(15,19,28,0.94)"}
+                      fill={isCut ? "rgba(56,14,20,0.95)" : "rgba(13,17,26,0.95)"}
                       stroke={stroke}
-                      strokeWidth={1.4}
+                      strokeWidth={1.5}
                     />
                     <text
                       x={mx}
-                      y={my - 34}
+                      y={lblY + 20}
                       textAnchor="middle"
-                      fill={isCut ? "#FFA6AE" : "#DDE6F7"}
-                      fontSize="15"
+                      fill={isCut ? "#FFA6AE" : "#E2EAFA"}
+                      fontSize="14.5"
                       fontWeight="700"
                       fontFamily="'JetBrains Mono', monospace"
                     >
@@ -196,7 +206,7 @@ export const ConceptTopology: React.FC<ConceptTopologyProps> = ({
                 )}
                 {isCut && (
                   <g transform={`translate(${mx}, ${my})`}>
-                    <circle r="20" fill={COLORS.bad} filter="url(#glowSoft)" />
+                    <circle r="19" fill={COLORS.bad} filter="url(#glowSoft)" />
                     <path
                       d="M-7 -7 L7 7 M7 -7 L-7 7"
                       stroke="#fff"
@@ -225,22 +235,35 @@ export const ConceptTopology: React.FC<ConceptTopologyProps> = ({
             const px = interpolate(localT, [0, 1], [pts[segIdx].x, pts[segIdx + 1].x]);
             const py = interpolate(localT, [0, 1], [pts[segIdx].y, pts[segIdx + 1].y]);
             const col = pkt.color || COLORS.ok;
+            const pillW = pkt.label ? Math.max(88, pkt.label.length * 10 + 24) : 0;
 
             return (
               <g key={`pkt-${pi}`} transform={`translate(${px}, ${py})`}>
-                <circle r="18" fill={col} opacity="0.28" filter="url(#glowSoft)" />
+                <circle r="18" fill={col} opacity="0.30" filter="url(#glowSoft)" />
                 <circle r="10" fill={col} stroke="#FFFFFF" strokeWidth="2.4" />
                 {pkt.label && (
-                  <text
-                    y="-24"
-                    textAnchor="middle"
-                    fill="#FFFFFF"
-                    fontSize="14"
-                    fontWeight="800"
-                    fontFamily="'JetBrains Mono', monospace"
-                  >
-                    {pkt.label}
-                  </text>
+                  <g transform="translate(0, -34)">
+                    <rect
+                      x={-pillW / 2}
+                      y={-14}
+                      width={pillW}
+                      height={26}
+                      rx={13}
+                      fill="rgba(10,13,20,0.94)"
+                      stroke={col}
+                      strokeWidth={1.6}
+                    />
+                    <text
+                      y={4}
+                      textAnchor="middle"
+                      fill="#FFFFFF"
+                      fontSize="13.5"
+                      fontWeight="800"
+                      fontFamily="'JetBrains Mono', monospace"
+                    >
+                      {pkt.label}
+                    </text>
+                  </g>
                 )}
               </g>
             );
