@@ -102,6 +102,7 @@ RULES: list[tuple[re.Pattern, object]] = [
     (re.compile(r"\b802\.11\b"), lambda m: "eight oh two dot eleven"),
     (re.compile(r"\bSingle-Area\s+OSPF\b"), lambda m: "Single Area OSPF"),
     (re.compile(r"\bOSPFv3\b"), lambda m: "OSPF version three"),
+    (re.compile(r"\bDROTHER(s)?\b", re.IGNORECASE), lambda m: f"D R other{m.group(1) or ''}"),
     (re.compile(r"\bPVST\+", re.IGNORECASE), lambda m: "PVST plus"),
     # 2. Full IPv4 (optional /CIDR) — must precede partial octet rule
     (re.compile(r"\b(\d{1,3}(?:\.\d{1,3}){3})(/\d{1,2})?\b"), _ipv4_spoken),
@@ -301,10 +302,10 @@ def map_alignment_to_words(
 
 def find_phrase_time(words: Sequence[dict], phrase: str, occurrence: int = 1) -> float | None:
     """Find the exact start time (seconds) of a spoken word or multi-word phrase."""
-    target = [re.sub(r"[^a-z0-9./:-]+", "", p.lower()) for p in phrase.split() if p.strip()]
+    target = [re.sub(r"[^a-z0-9./:-]+", "", p.lower()).rstrip(".") for p in phrase.split() if p.strip()]
     if not target:
         return None
-    norm = [re.sub(r"[^a-z0-9./:-]+", "", w["word"].lower()) for w in words]
+    norm = [re.sub(r"[^a-z0-9./:-]+", "", w["word"].lower()).rstrip(".") for w in words]
     found = 0
     k = len(target)
     for i in range(len(norm) - k + 1):
@@ -328,6 +329,7 @@ def verify_no_phonetic_leaks(text: str) -> list[str]:
         r"\bslash release\b",
         r"\bA dash full\b",
         r"\bS star\b",
+        r"\bD R other\b",
         r"\[(?:curious|excited|serious|whispers|sighs|pause|calm)\]",
     ]
     hits = []

@@ -1,0 +1,403 @@
+1
+00:00:00,360 --> 00:00:03,000
+Four routers are plugged into one switch — and
+
+2
+00:00:03,080 --> 00:00:06,760
+our oldest, weakest box, R1, somehow won the
+
+3
+00:00:06,840 --> 00:00:09,080
+OSPF Designated Router election!
+
+4
+00:00:09,320 --> 00:00:13,160
+Even weirder, look at R3's neighbor table: R4 is
+
+5
+00:00:13,240 --> 00:00:16,160
+stuck in 2WAY DROTHER, not FULL.
+
+6
+00:00:16,760 --> 00:00:19,720
+Today we test why cranking R4's priority all the
+
+7
+00:00:19,800 --> 00:00:23,720
+way to 255 changes absolutely nothing, force a
+
+8
+00:00:23,800 --> 00:00:26,840
+clean DR handoff with priority zero, and tune a
+
+9
+00:00:26,920 --> 00:00:29,000
+point-to-point WAN link to the branch.
+
+10
+00:00:29,570 --> 00:00:32,850
+Here's Sam Novak's ticket: R1 won the DR
+
+11
+00:00:32,930 --> 00:00:35,250
+election just because it booted first.
+
+12
+00:00:35,330 --> 00:00:38,930
+We need R4 as the DR, R3 as the backup,
+
+13
+00:00:38,970 --> 00:00:42,450
+and R1 and R2 locked out of future elections.
+
+14
+00:00:42,690 --> 00:00:46,370
+Look at our topology: R1 through R4 all share
+
+15
+00:00:46,530 --> 00:00:50,130
+SW1 on one broadcast LAN, while R4 connects over
+
+16
+00:00:50,210 --> 00:00:53,810
+a 10 megabit WAN link on G0/1 to the branch
+
+17
+00:00:54,010 --> 00:00:55,170
+router and PC1.
+
+18
+00:00:55,810 --> 00:00:58,610
+Once we hit Grade S, you can practice this exact
+
+19
+00:00:58,690 --> 00:01:01,490
+lab free in your browser using the link below.
+
+20
+00:01:02,060 --> 00:01:05,420
+Lock in two high-frequency CCNA rules before we
+
+21
+00:01:05,660 --> 00:01:09,660
+configure anything. First, OSPF elects a DR and
+
+22
+00:01:09,740 --> 00:01:13,100
+BDR by highest interface priority — from zero to
+
+23
+00:01:13,140 --> 00:01:16,940
+255, default 1 — breaking ties with the highest
+
+24
+00:01:17,020 --> 00:01:20,593
+router ID. Priority zero means never elected —
+
+25
+00:01:20,647 --> 00:01:23,180
+and crucially, OSPF DR elections are
+
+26
+00:01:23,340 --> 00:01:26,220
+non-preemptive, so raising priority won't steal
+
+27
+00:01:26,300 --> 00:01:27,380
+an active role.
+
+28
+00:01:27,740 --> 00:01:30,620
+Second, on a two-router WAN link, setting ip
+
+29
+00:01:30,700 --> 00:01:33,500
+ospf network point-to-point skips the election
+
+30
+00:01:33,580 --> 00:01:35,820
+completely for faster convergence.
+
+31
+00:01:36,440 --> 00:01:39,440
+Let's prove non-preemption live right now.
+
+32
+00:01:39,640 --> 00:01:44,200
+On R4's LAN interface G0/0, we set ip ospf
+
+33
+00:01:44,280 --> 00:01:48,040
+priority 255 — the highest value allowed in
+
+34
+00:01:48,200 --> 00:01:53,240
+Cisco IOS. Over on R3's G0/0, we set ip ospf
+
+35
+00:01:53,320 --> 00:01:56,200
+priority 100 so it's ready to take the backup
+
+36
+00:01:56,280 --> 00:01:59,080
+role. Now check R3's neighbor table!
+
+37
+00:01:59,400 --> 00:02:03,000
+Look at that line: R4 literally shows priority
+
+38
+00:02:03,080 --> 00:02:07,160
+255 — yet it's STILL sitting in 2WAY DROTHER,
+
+39
+00:02:07,280 --> 00:02:10,840
+while R1 and R2 at priority 1 refuse to give
+
+40
+00:02:10,920 --> 00:02:12,440
+up DR and BDR!
+
+41
+00:02:12,520 --> 00:02:15,640
+OSPF never preempts a healthy DR just to keep
+
+42
+00:02:15,720 --> 00:02:16,840
+the segment stable.
+
+43
+00:02:17,490 --> 00:02:20,050
+Quick three-second CCNA trap test!
+
+44
+00:02:20,090 --> 00:02:23,330
+On a shared Ethernet LAN with four routers, R3
+
+45
+00:02:23,490 --> 00:02:27,330
+shows R4 in state 2WAY DROTHER instead of FULL.
+
+46
+00:02:27,410 --> 00:02:29,330
+Is that an OSPF fault?
+
+47
+00:02:29,410 --> 00:02:31,810
+Three... two... one...
+
+48
+00:02:32,153 --> 00:02:35,090
+No! 2WAY between two DROTHER routers is 100
+
+49
+00:02:35,170 --> 00:02:38,210
+percent normal. DROTHERs only form FULL
+
+50
+00:02:38,290 --> 00:02:41,330
+adjacencies with the DR and BDR so routers don't
+
+51
+00:02:41,370 --> 00:02:43,650
+flood duplicate updates in a full mesh!
+
+52
+00:02:44,270 --> 00:02:46,990
+So how do we move the DR role cleanly and
+
+53
+00:02:47,070 --> 00:02:50,110
+make sure R1 and R2 never win it again?
+
+54
+00:02:50,750 --> 00:02:56,230
+Set ip ospf priority 0 on R1's G0/0 first.
+
+55
+00:02:56,510 --> 00:03:00,110
+Check R3's neighbor table: R1 immediately steps
+
+56
+00:03:00,190 --> 00:03:04,670
+down to DROTHER, R2 promotes from BDR to DR, and
+
+57
+00:03:04,750 --> 00:03:07,150
+R4 slides up into BDR!
+
+58
+00:03:07,630 --> 00:03:12,510
+Now set ip ospf priority 0 on R2's G0/0 as
+
+59
+00:03:12,590 --> 00:03:16,350
+well. Watch R3's neighbor table now: R4 at
+
+60
+00:03:16,430 --> 00:03:21,470
+priority 255 is promoted straight to FULL DR, R3
+
+61
+00:03:21,550 --> 00:03:25,310
+becomes the BDR, and both R1 and R2 are locked
+
+62
+00:03:25,390 --> 00:03:27,390
+at priority zero permanently.
+
+63
+00:03:27,960 --> 00:03:31,000
+Here's why this final topology is so clean.
+
+64
+00:03:31,240 --> 00:03:35,400
+On SW1's broadcast segment, R1 and R2 stay at
+
+65
+00:03:35,640 --> 00:03:38,680
+priority zero, sending all updates through R4 as
+
+66
+00:03:38,840 --> 00:03:41,640
+DR and R3 as BDR.
+
+67
+00:03:41,920 --> 00:03:44,760
+Meanwhile, on the 10 megabit WAN link between R4
+
+68
+00:03:44,840 --> 00:03:47,480
+and the branch router, default OSPF sees a
+
+69
+00:03:47,560 --> 00:03:50,520
+gigabit port and assigns cost 1 — the same as
+
+70
+00:03:50,600 --> 00:03:51,720
+the fast LAN!
+
+71
+00:03:51,840 --> 00:03:54,040
+Switching both WAN ends to point-to-point and
+
+72
+00:03:54,120 --> 00:03:57,240
+manual cost 10 eliminates wasted elections and
+
+73
+00:03:57,320 --> 00:03:59,640
+gives the branch router a realistic cumulative
+
+74
+00:03:59,720 --> 00:04:02,040
+cost of 11 to reach the shared LAN.
+
+75
+00:04:02,660 --> 00:04:04,660
+Let's finish the WAN link live.
+
+76
+00:04:05,060 --> 00:04:10,020
+On R4's G0/1 and the branch router's G0/1, we
+
+77
+00:04:10,100 --> 00:04:13,940
+set ip ospf network point-to-point and ip ospf
+
+78
+00:04:14,020 --> 00:04:16,980
+cost 10. Look at the branch router's neighbor
+
+79
+00:04:17,060 --> 00:04:20,500
+table: FULL with a dash — zero DR election
+
+80
+00:04:20,580 --> 00:04:24,180
+needed! And show ip route ospf confirms the
+
+81
+00:04:24,260 --> 00:04:27,300
+shared LAN is installed with cost 11 — 10 across
+
+82
+00:04:27,340 --> 00:04:29,340
+the WAN plus 1 for the LAN.
+
+83
+00:04:29,620 --> 00:04:33,460
+Now from PC1 we ping R1 — green packets fly
+
+84
+00:04:33,540 --> 00:04:37,460
+straight across the branch, R4, and SW1 — R1
+
+85
+00:04:37,540 --> 00:04:42,100
+confirms R4 is DR and R3 is BDR, and clicking
+
+86
+00:04:42,180 --> 00:04:44,740
+Grade gives us five of five checks resolved,
+
+87
+00:04:44,820 --> 00:04:45,860
+Grade S!
+
+88
+00:04:46,430 --> 00:04:50,830
+Three CCNA exam takeaways to lock in: first,
+
+89
+00:04:50,910 --> 00:04:54,350
+OSPF DR elections are non-preemptive — highest
+
+90
+00:04:54,510 --> 00:04:57,550
+priority wins, and priority zero means never
+
+91
+00:04:57,630 --> 00:05:01,790
+elected; second, 2WAY between two DROTHERs on a
+
+92
+00:05:01,870 --> 00:05:05,550
+shared switch is completely normal; third, use
+
+93
+00:05:05,710 --> 00:05:08,750
+ip ospf network point-to-point and accurate
+
+94
+00:05:08,830 --> 00:05:11,470
+interface cost on two-router WAN links.
+
+95
+00:05:11,790 --> 00:05:15,310
+Practice this exact lab free at lab4net.com
+
+96
+00:05:15,470 --> 00:05:16,710
+using the link below.
+
+97
+00:05:16,990 --> 00:05:21,310
+Next up in Lesson 19, we step into CCNA v2.0
+
+98
+00:05:21,470 --> 00:05:25,990
+with Single-Area OSPFv3 on an IPv6 network —
+
+99
+00:05:26,030 --> 00:05:28,350
+click the next lesson on the left, or open the
+
+100
+00:05:28,430 --> 00:05:30,550
+full CCNA playlist on the right.
+
+101
+00:05:30,750 --> 00:05:32,030
+See you in the console!
