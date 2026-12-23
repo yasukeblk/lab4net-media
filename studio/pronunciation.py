@@ -100,6 +100,8 @@ RULES: list[tuple[re.Pattern, object]] = [
     (re.compile(r"\b802\.1Q\b", re.IGNORECASE), lambda m: "eight oh two dot one Q"),
     (re.compile(r"\b802\.1X\b", re.IGNORECASE), lambda m: "eight oh two dot one X"),
     (re.compile(r"\b802\.11\b"), lambda m: "eight oh two dot eleven"),
+    (re.compile(r"\b802\.3\b"), lambda m: "eight oh two dot three"),
+    (re.compile(r"\bCSMA/CD\b", re.IGNORECASE), lambda m: "C S M A C D"),
     (re.compile(r"\bSingle-Area\s+OSPF\b"), lambda m: "Single Area OSPF"),
     (re.compile(r"\bOSPFv3\b"), lambda m: "OSPF version three"),
     (re.compile(r"\bDROTHER(s)?\b", re.IGNORECASE), lambda m: f"D R other{m.group(1) or ''}"),

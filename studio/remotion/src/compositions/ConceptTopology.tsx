@@ -147,10 +147,10 @@ export const ConceptTopology: React.FC<ConceptTopologyProps> = ({
             const x2 = interpolate(drawProg, [0, 1], [a.x, b.x]);
             const y2 = interpolate(drawProg, [0, 1], [a.y, b.y]);
 
+            const isHealed = lk.healAtSec != null && sec >= lk.healAtSec;
             const isCut =
-              lk.state === "cut" || (lk.cutAtSec != null && sec >= lk.cutAtSec);
-            const isHealed =
-              lk.healAtSec != null && sec >= lk.healAtSec && !isCut;
+              !isHealed &&
+              (lk.state === "cut" || (lk.cutAtSec != null && sec >= lk.cutAtSec));
 
             const stroke = isCut
               ? COLORS.bad
