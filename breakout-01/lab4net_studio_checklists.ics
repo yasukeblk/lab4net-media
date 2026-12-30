@@ -1,0 +1,195 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Lab4Net//YouTube Studio Checklists//EN
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+X-WR-CALNAME:Lab4Net
+X-WR-TIMEZONE:America/Los_Angeles
+BEGIN:VTIMEZONE
+TZID:America/Los_Angeles
+X-LIC-LOCATION:America/Los_Angeles
+BEGIN:DAYLIGHT
+TZOFFSETFROM:-0800
+TZOFFSETTO:-0700
+TZNAME:PDT
+DTSTART:19700308T020000
+RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=2SU
+END:DAYLIGHT
+BEGIN:STANDARD
+TZOFFSETFROM:-0700
+TZOFFSETTO:-0800
+TZNAME:PST
+DTSTART:19701101T020000
+RRULE:FREQ=YEARLY;BYMONTH=11;BYDAY=1SU
+END:STANDARD
+END:VTIMEZONE
+BEGIN:VEVENT
+UID:lab4net-l09-20261210@lab4net.com
+DTSTAMP:20261210T182300Z
+DTSTART;TZID=America/Los_Angeles:20261210T131500
+DTEND;TZID=America/Los_Angeles:20261210T133000
+SUMMARY:Lab4Net: Lesson 9 Studio Checklist (Per-VLAN Root Bridges)
+DESCRIPTION:[ ] Confirm video is in playlist PLA56D_-IaDOs\n[ ] Verify .srt
+  captions are uploaded\n[ ] Set Short Related Video -> Lesson 9 Full Video
+ \n[ ] Pin first comments (Full Video & Short)\n[ ] Wire Lesson 9 video lin
+ k into lab4net.com (src/app/site.js)
+URL:https://studio.youtube.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lab4Net YouTube Studio Checklist
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lab4net-l10-20261211@lab4net.com
+DTSTAMP:20261210T182300Z
+DTSTART;TZID=America/Los_Angeles:20261211T131500
+DTEND;TZID=America/Los_Angeles:20261211T133000
+SUMMARY:Lab4Net: Lesson 10 Studio Checklist (CDP Discovery)
+DESCRIPTION:[ ] Confirm video is in playlist PLA56D_-IaDOs\n[ ] Verify .srt
+  captions are uploaded\n[ ] Set Short Related Video -> Lesson 10 Full Vide
+ o\n[ ] Pin first comments (Full Video & Short)\n[ ] Wire Lesson 10 video l
+ ink into lab4net.com
+URL:https://studio.youtube.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lab4Net YouTube Studio Checklist
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lab4net-l11-20261212@lab4net.com
+DTSTAMP:20261210T182300Z
+DTSTART;TZID=America/Los_Angeles:20261212T131500
+DTEND;TZID=America/Los_Angeles:20261212T133000
+SUMMARY:Lab4Net: Lesson 11 Studio Checklist (LLDP)
+DESCRIPTION:[ ] Confirm video is in playlist PLA56D_-IaDOs\n[ ] Verify .srt
+  captions are uploaded\n[ ] Set Short Related Video -> Lesson 11 Full Vide
+ o\n[ ] Pin first comments (Full Video & Short)\n[ ] Wire Lesson 11 video l
+ ink into lab4net.com
+URL:https://studio.youtube.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lab4Net YouTube Studio Checklist
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lab4net-breakout01-20261213@lab4net.com
+DTSTAMP:20261210T182300Z
+DTSTART;TZID=America/Los_Angeles:20261213T131500
+DTEND;TZID=America/Los_Angeles:20261213T133000
+SUMMARY:Lab4Net: Breakout #1 Studio Checklist (Router Can\, Hosts Cannot)
+DESCRIPTION:[ ] Keep standalone (do NOT insert into numbered Lesson 1-14 se
+ quence)\n[ ] Add End Screen (4:43-5:03): Left = Lesson 1 (0UfW7HhzOoo)\, R
+ ight = Playlist PLA56D_-IaDOs\n[ ] Test & Compare: Add Variant B thumbnail
+  (lab4net_breakout01_thumb_b.png) + optional A/B title (Why Can the Router
+  Ping the Web While Every PC Fails?)\n[ ] Verify .srt captions (lab4net_br
+ eakout01_router_can_hosts_cannot.srt)\n[ ] Set Short Related Video -> Brea
+ kout #1 Full Video\n[ ] Pin first comments (Full Video & Short)\n[ ] Wire 
+ Breakout #1 into lab4net.com (incident-10-the-router-can-the-hosts-cannot)
+URL:https://studio.youtube.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lab4Net YouTube Studio Checklist
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lab4net-l12-20261214@lab4net.com
+DTSTAMP:20261210T182300Z
+DTSTART;TZID=America/Los_Angeles:20261214T131500
+DTEND;TZID=America/Los_Angeles:20261214T133000
+SUMMARY:Lab4Net: Lesson 12 Studio Checklist (Voice VLANs)
+DESCRIPTION:[ ] Confirm video is in playlist PLA56D_-IaDOs\n[ ] Verify .srt
+  captions are uploaded\n[ ] Set Short Related Video -> Lesson 12 Full Vide
+ o\n[ ] Pin first comments (Full Video & Short)\n[ ] Wire Lesson 12 video l
+ ink into lab4net.com
+URL:https://studio.youtube.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lab4Net YouTube Studio Checklist
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lab4net-l13-20261216@lab4net.com
+DTSTAMP:20261210T182300Z
+DTSTART;TZID=America/Los_Angeles:20261216T131500
+DTEND;TZID=America/Los_Angeles:20261216T133000
+SUMMARY:Lab4Net: Lesson 13 Studio Checklist (L3 Switch Inter-VLAN Routing)
+DESCRIPTION:[ ] Confirm video is in playlist PLA56D_-IaDOs\n[ ] Add End Scr
+ een (last 20s): Left = Best for Viewer (update to Lesson 14 on Fri!)\, Rig
+ ht = Playlist PLA56D_-IaDOs\n[ ] Test & Compare: Add Variant B thumbnail (
+ lab4net_lesson13_thumb_b.png)\n[ ] Verify .srt captions are uploaded\n[ ] 
+ Set Short Related Video -> Lesson 13 Full Video\n[ ] Pin first comments (F
+ ull Video & Short)\n[ ] Wire Lesson 13 video link into lab4net.com
+URL:https://studio.youtube.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lab4Net YouTube Studio Checklist
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lab4net-l14-20261218@lab4net.com
+DTSTAMP:20261210T182300Z
+DTSTART;TZID=America/Los_Angeles:20261218T131500
+DTEND;TZID=America/Los_Angeles:20261218T133000
+SUMMARY:Lab4Net: Lesson 14 Studio Checklist (Router-on-a-Stick)
+DESCRIPTION:[ ] Confirm video is in playlist PLA56D_-IaDOs\n[ ] Update Less
+ on 13 Left End Screen -> Lesson 14!\n[ ] Add Lesson 14 End Screen (last 20
+ s): Left = Best for Viewer (update to Lesson 15 on Mon!)\, Right = Playlis
+ t PLA56D_-IaDOs\n[ ] Test & Compare: Add Variant B thumbnail (lab4net_less
+ on14_thumb_b.png)\n[ ] Verify .srt captions are uploaded\n[ ] Set Short Re
+ lated Video -> Lesson 14 Full Video\n[ ] Pin first comments (Full Video & 
+ Short)\n[ ] Wire Lesson 14 video link into lab4net.com
+URL:https://studio.youtube.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lab4Net YouTube Studio Checklist
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lab4net-recurring-sunday-breakout@lab4net.com
+DTSTAMP:20261210T182300Z
+DTSTART;TZID=America/Los_Angeles:20261220T131500
+DTEND;TZID=America/Los_Angeles:20261220T133000
+RRULE:FREQ=WEEKLY;BYDAY=SU
+SUMMARY:Lab4Net: Sunday Browse Breakout — YouTube Studio Checklist
+DESCRIPTION:[ ] Keep standalone (funnel into course\, not inside numbered L
+ esson order)\n[ ] Add End Screen (last 20s): Left = Lesson 1 (0UfW7HhzOoo)
+ \, Right = Playlist PLA56D_-IaDOs\n[ ] Test & Compare: Add Variant B thumb
+ nail (+ optional A/B title)\n[ ] Verify .srt captions are uploaded\n[ ] Se
+ t Short Related Video -> today's Breakout Full Video\n[ ] Pin first commen
+ ts (Full Video & Short)\n[ ] Wire video into lab4net.com
+URL:https://studio.youtube.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lab4Net YouTube Studio Checklist
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+BEGIN:VEVENT
+UID:lab4net-recurring-mwf-lesson@lab4net.com
+DTSTAMP:20261210T182300Z
+DTSTART;TZID=America/Los_Angeles:20261221T131500
+DTEND;TZID=America/Los_Angeles:20261221T133000
+RRULE:FREQ=WEEKLY;BYDAY=MO,WE,FR
+SUMMARY:Lab4Net: CCNA Lesson — YouTube Studio Checklist
+DESCRIPTION:[ ] Confirm video is in playlist PLA56D_-IaDOs\n[ ] Update prev
+ ious Lesson (N-1) Left End Screen -> today's Lesson N!\n[ ] Add today's Le
+ sson N End Screen (last 20s): Left = Best for Viewer (update when N+1 publ
+ ishes)\, Right = Playlist PLA56D_-IaDOs\n[ ] Test & Compare: Add Variant B
+  thumbnail (+ optional A/B title)\n[ ] Verify .srt captions are uploaded\n
+ [ ] Set Short Related Video -> today's Lesson Full Video\n[ ] Pin first co
+ mments (Full Video & Short)\n[ ] Wire Lesson N into lab4net.com
+URL:https://studio.youtube.com/
+BEGIN:VALARM
+ACTION:DISPLAY
+DESCRIPTION:Lab4Net YouTube Studio Checklist
+TRIGGER:-PT15M
+END:VALARM
+END:VEVENT
+END:VCALENDAR

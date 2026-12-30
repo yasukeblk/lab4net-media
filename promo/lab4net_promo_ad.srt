@@ -1,0 +1,63 @@
+1
+00:00:00,250 --> 00:00:03,197
+A broken Cisco switch, a failed ping —
+
+2
+00:00:03,247 --> 00:00:06,903
+and one command to fix it live in your browser!
+
+3
+00:00:06,953 --> 00:00:07,853
+Watch:
+
+4
+00:00:07,427 --> 00:00:09,506
+Fa0/2 is in the wrong VLAN.
+
+5
+00:00:09,556 --> 00:00:13,212
+Run switchport access vlan 10, retry the ping —
+
+6
+00:00:13,262 --> 00:00:14,162
+boom!
+
+7
+00:00:13,657 --> 00:00:17,471
+Green replies across the map and instant Grade S!
+
+8
+00:00:17,521 --> 00:00:22,755
+Why wrestle with heavy downloads or pay hundreds for CCNA lab sims?
+
+9
+00:00:22,805 --> 00:00:26,935
+Lab4Net gives you 77 hands-on Cisco IOS labs, 37 real
+
+10
+00:00:26,985 --> 00:00:31,903
+troubleshooting tickets, 68 lessons, and timed practice exams —
+
+11
+00:00:31,953 --> 00:00:34,427
+100% free right in your browser!
+
+12
+00:00:34,477 --> 00:00:35,377
+No install.
+
+13
+00:00:35,344 --> 00:00:36,244
+No account.
+
+14
+00:00:36,212 --> 00:00:37,112
+No ads.
+
+15
+00:00:36,764 --> 00:00:38,922
+Learn the CCNA by doing it —
+
+16
+00:00:38,972 --> 00:00:41,761
+start free right now at lab4net.com!

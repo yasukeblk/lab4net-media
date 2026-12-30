@@ -1,0 +1,435 @@
+1
+00:00:00,280 --> 00:00:02,440
+Every single ping to the web server and the
+
+2
+00:00:02,520 --> 00:00:05,320
+gateway returns in three milliseconds, with zero
+
+3
+00:00:05,400 --> 00:00:06,840
+percent packet loss!
+
+4
+00:00:06,920 --> 00:00:09,080
+Yet the entire branch office says downloads
+
+5
+00:00:09,160 --> 00:00:11,240
+crawl and stall halfway through.
+
+6
+00:00:11,608 --> 00:00:13,960
+How can an Ethernet link stay up/up and pass
+
+7
+00:00:14,040 --> 00:00:16,600
+pings cleanly while completely choking real
+
+8
+00:00:16,840 --> 00:00:19,320
+traffic? Let's hunt down this classic Cisco
+
+9
+00:00:19,480 --> 00:00:21,320
+Layer 1 mystery live.
+
+10
+00:00:21,890 --> 00:00:24,210
+Here's the incoming ticket from Alex Romero at
+
+11
+00:00:24,290 --> 00:00:26,770
+the branch office: the internet technically
+
+12
+00:00:26,850 --> 00:00:29,570
+works, but large files stall — and it all
+
+13
+00:00:29,650 --> 00:00:31,810
+started right after someone tidied up the switch
+
+14
+00:00:31,890 --> 00:00:32,540
+last week.
+
+15
+00:00:33,090 --> 00:00:36,690
+Look at our topology: PC1 and PC2 connect
+
+16
+00:00:36,810 --> 00:00:40,370
+through SW1 up to R1, then out through the ISP
+
+17
+00:00:40,450 --> 00:00:41,490
+to the web server.
+
+18
+00:00:41,730 --> 00:00:45,090
+Notice that R1 was never touched — only SW1's
+
+19
+00:00:45,170 --> 00:00:47,810
+uplink. If you want to troubleshoot this exact
+
+20
+00:00:47,890 --> 00:00:50,530
+broken network yourself, the free browser lab at
+
+21
+00:00:50,690 --> 00:00:52,810
+lab4net.com is linked below.
+
+22
+00:00:53,010 --> 00:00:55,410
+Pause anytime, or jump straight to the Solution
+
+23
+00:00:55,490 --> 00:00:57,090
+chapter to compare fixes!
+
+24
+00:00:57,660 --> 00:01:01,100
+Before we run a single command, lock in the CCNA
+
+25
+00:01:01,300 --> 00:01:05,420
+v2.0 Layer 1 rule behind silent slowdowns.
+
+26
+00:01:05,500 --> 00:01:08,380
+When an engineer hard-codes both speed 100 and
+
+27
+00:01:08,500 --> 00:01:11,500
+duplex full on one end of an Ethernet link, that
+
+28
+00:01:11,660 --> 00:01:13,980
+port stops sending autonegotiation pulses
+
+29
+00:01:14,100 --> 00:01:17,500
+completely. The far end, still left on auto, can
+
+30
+00:01:17,660 --> 00:01:19,980
+sense 100 megabits per second through parallel
+
+31
+00:01:20,060 --> 00:01:22,780
+detection — but without autonegotiation it
+
+32
+00:01:22,980 --> 00:01:27,580
+cannot confirm duplex, so IEEE 802.3 rules force
+
+33
+00:01:27,620 --> 00:01:29,820
+it to fall back to half duplex.
+
+34
+00:01:29,860 --> 00:01:32,620
+The link stays up/up, light pings sneak through,
+
+35
+00:01:32,700 --> 00:01:34,700
+and heavy transfers collide!
+
+36
+00:01:35,320 --> 00:01:37,280
+Let's prove it live on the consoles.
+
+37
+00:01:37,480 --> 00:01:41,240
+On SW1, show interfaces status immediately hands
+
+38
+00:01:41,320 --> 00:01:42,840
+us our first smoking gun!
+
+39
+00:01:43,240 --> 00:01:49,400
+Fa0/1 and Fa0/2 show a-full and a-100 — the a-
+
+40
+00:01:49,480 --> 00:01:51,400
+prefix means autonegotiated.
+
+41
+00:01:51,928 --> 00:01:55,960
+Look at Gi0/1: it says full and 100 with NO
+
+42
+00:01:56,040 --> 00:01:56,920
+a- in front!
+
+43
+00:01:57,320 --> 00:01:58,680
+Someone hard-coded it.
+
+44
+00:01:58,920 --> 00:02:02,240
+Running show interfaces G0/1 confirms the
+
+45
+00:02:02,280 --> 00:02:05,880
+damage: four input errors, three CRC errors, and
+
+46
+00:02:06,040 --> 00:02:08,640
+one runt frame, with zero late collisions.
+
+47
+00:02:08,840 --> 00:02:12,520
+And show running-config interface G0/1 exposes
+
+48
+00:02:12,600 --> 00:02:15,640
+duplex full and speed 100 typed straight onto
+
+49
+00:02:15,720 --> 00:02:18,760
+the port. Now jump over to R1 and check show
+
+50
+00:02:18,840 --> 00:02:23,560
+interfaces G0/0: Half Duplex at 100 megabits,
+
+51
+00:02:23,680 --> 00:02:26,560
+zero CRC errors, and three late collisions!
+
+52
+00:02:26,840 --> 00:02:29,720
+Finally, show logging spells it out in black and
+
+53
+00:02:29,800 --> 00:02:33,480
+white: a CDP duplex mismatch alert between R1
+
+54
+00:02:33,640 --> 00:02:37,480
+G0/0 and SW1 Gi0/1.
+
+55
+00:02:38,130 --> 00:02:40,490
+Quick three-second CCNA trap test!
+
+56
+00:02:40,690 --> 00:02:44,130
+SW1 is running full duplex while R1 fell back to
+
+57
+00:02:44,250 --> 00:02:47,170
+half duplex. Which side counts late collisions?
+
+58
+00:02:47,410 --> 00:02:49,810
+Three... two... one...
+
+59
+00:02:50,084 --> 00:02:52,210
+R1 — the half-duplex side!
+
+60
+00:02:52,370 --> 00:02:55,330
+Because half duplex listens with CSMA/CD, it
+
+61
+00:02:55,410 --> 00:02:58,130
+detects collisions arriving after the first 64
+
+62
+00:02:58,210 --> 00:03:00,530
+bytes and increments late collisions.
+
+63
+00:03:00,770 --> 00:03:03,250
+Meanwhile, the full-duplex side blasts frames
+
+64
+00:03:03,330 --> 00:03:05,810
+nonstop without listening, so it receives
+
+65
+00:03:05,850 --> 00:03:08,770
+chopped frames and counts CRC errors and runts!
+
+66
+00:03:09,390 --> 00:03:11,750
+Watch how this plays out right on the wire.
+
+67
+00:03:11,950 --> 00:03:15,070
+While SW1 blasts full duplex into a half-duplex
+
+68
+00:03:15,150 --> 00:03:20,110
+R1, frames smash mid-cable: SW1 logs CRC errors
+
+69
+00:03:20,190 --> 00:03:23,150
+and runts, while R1 logs late collisions and
+
+70
+00:03:23,230 --> 00:03:26,110
+throttles every TCP download to a crawl.
+
+71
+00:03:26,350 --> 00:03:28,990
+Remember the contrast too: a forced speed
+
+72
+00:03:29,070 --> 00:03:31,790
+mismatch drops the link down/down, whereas a
+
+73
+00:03:31,950 --> 00:03:34,830
+duplex mismatch stays deceivingly up/up.
+
+74
+00:03:35,070 --> 00:03:37,710
+Once we clear the hard-coded commands on SW1,
+
+75
+00:03:37,830 --> 00:03:41,737
+both ends autonegotiate a-full and a-1000 —
+
+76
+00:03:41,843 --> 00:03:44,830
+unlocking a clean one-gigabit full-duplex uplink
+
+77
+00:03:44,990 --> 00:03:46,190
+straight to the web server!
+
+78
+00:03:46,810 --> 00:03:49,170
+Time for the smallest surgical fix.
+
+79
+00:03:49,370 --> 00:03:53,290
+R1 was never changed, so we only touch SW1.
+
+80
+00:03:53,530 --> 00:03:56,970
+Jump into interface G0/1 and remove both
+
+81
+00:03:57,050 --> 00:04:00,090
+hard-coded lines with no speed and no duplex,
+
+82
+00:04:00,170 --> 00:04:04,410
+then end. Now run show interfaces status on SW1!
+
+83
+00:04:05,063 --> 00:04:09,050
+Boom — Gi0/1 immediately renegotiates to a-full
+
+84
+00:04:09,130 --> 00:04:12,890
+and a-1000, a clean one-gigabit full-duplex
+
+85
+00:04:12,970 --> 00:04:16,330
+uplink! Verify the far end on R1 with show
+
+86
+00:04:16,410 --> 00:04:20,650
+interfaces G0/0: Full Duplex, one gigabit per
+
+87
+00:04:20,730 --> 00:04:24,250
+second. Finally, retest from PC1 by pinging the
+
+88
+00:04:24,490 --> 00:04:27,050
+gateway and the web server — clean green packets
+
+89
+00:04:27,130 --> 00:04:30,970
+fly straight across SW1, R1, and the ISP with
+
+90
+00:04:31,130 --> 00:04:32,810
+zero duplex mismatch!
+
+91
+00:04:33,380 --> 00:04:36,020
+Let's click Grade to verify the entire branch
+
+92
+00:04:36,260 --> 00:04:39,513
+network! Eight of eight checks passed, Grade S —
+
+93
+00:04:39,567 --> 00:04:42,020
+and Alex Romero replies that downloads are back
+
+94
+00:04:42,140 --> 00:04:43,220
+to full speed!
+
+95
+00:04:43,790 --> 00:04:48,830
+Three CCNA v2.0 Layer 1 takeaways to lock in:
+
+96
+00:04:48,910 --> 00:04:52,270
+first, a missing a- prefix on show interfaces
+
+97
+00:04:52,430 --> 00:04:55,150
+status means a port is hard-coded, not
+
+98
+00:04:55,230 --> 00:04:59,070
+negotiated; second, full duplex counts CRC
+
+99
+00:04:59,150 --> 00:05:01,870
+errors and runts while half duplex counts late
+
+100
+00:05:01,950 --> 00:05:05,710
+collisions; third, keep both ends on auto, or
+
+101
+00:05:05,950 --> 00:05:08,350
+match speed and duplex identically on both
+
+102
+00:05:08,430 --> 00:05:12,430
+sides. Practice this exact incident plus 79 more
+
+103
+00:05:12,590 --> 00:05:16,190
+free browser IOS labs at lab4net.com using the
+
+104
+00:05:16,270 --> 00:05:18,670
+link below. Ready for another real-world
+
+105
+00:05:18,750 --> 00:05:21,070
+mystery? Click the video on the left where the
+
+106
+00:05:21,150 --> 00:05:24,030
+router pings fine while every PC behind it
+
+107
+00:05:24,230 --> 00:05:27,150
+fails, or open the full CCNA Troubleshooting
+
+108
+00:05:27,230 --> 00:05:28,590
+playlist on the right.
+
+109
+00:05:28,670 --> 00:05:29,870
+See you in the next lab!

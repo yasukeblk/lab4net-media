@@ -1,0 +1,365 @@
+1
+00:00:00,200 --> 00:00:04,200
+Every address on this network is
+right, and the ping still fails.
+
+2
+00:00:04,680 --> 00:00:07,760
+The new CCNA wants you to
+fix problems like this.
+
+3
+00:00:07,960 --> 00:00:11,880
+So here's what's new, what's
+gone, and which exam to book.
+
+4
+00:00:12,450 --> 00:00:14,930
+Here are the facts, straight from Cisco.
+
+5
+00:00:15,170 --> 00:00:20,850
+The current version is v1.1, and
+its last day is February 2nd, 2027.
+
+6
+00:00:20,930 --> 00:00:24,290
+Then v2.0 starts the very next day.
+
+7
+00:00:24,370 --> 00:00:27,250
+Same exam number, 200-301.
+
+8
+00:00:27,410 --> 00:00:29,090
+Same 120 minutes.
+
+9
+00:00:29,170 --> 00:00:30,850
+Same 300 dollars.
+
+10
+00:00:30,970 --> 00:00:33,250
+And either one earns you the CCNA.
+
+11
+00:00:33,820 --> 00:00:35,060
+First surprise.
+
+12
+00:00:35,340 --> 00:00:39,700
+The list got shorter,
+from 53 topics down to 29.
+
+13
+00:00:39,900 --> 00:00:41,300
+That doesn't make it easier.
+
+14
+00:00:41,500 --> 00:00:45,020
+Many were merged together, and
+now they ask you to do more.
+
+15
+00:00:45,590 --> 00:00:47,030
+Look at DHCP.
+
+16
+00:00:47,430 --> 00:00:51,350
+The old list said explain it,
+configure it, and verify it.
+
+17
+00:00:51,670 --> 00:00:53,670
+The new one says troubleshoot it.
+
+18
+00:00:54,070 --> 00:00:59,670
+IPv4, IPv6, static routes, and Wi-Fi
+clients all get the same treatment.
+
+19
+00:01:00,070 --> 00:01:03,830
+Eight of the 29 now start
+with troubleshoot or diagnose.
+
+20
+00:01:03,990 --> 00:01:05,910
+On the old list, none did.
+
+21
+00:01:06,480 --> 00:01:07,920
+So let's practice one.
+
+22
+00:01:08,160 --> 00:01:12,880
+You can run this exact network
+with me, free, at lab4net.com.
+
+23
+00:01:12,960 --> 00:01:13,680
+Link below.
+
+24
+00:01:14,250 --> 00:01:16,650
+PC1 can reach its own router.
+
+25
+00:01:16,730 --> 00:01:19,690
+But it can't reach PC2, on the other side.
+
+26
+00:01:19,770 --> 00:01:21,130
+So check the router.
+
+27
+00:01:21,210 --> 00:01:25,450
+Both interfaces are up, and both
+have the right IPv6 addresses.
+
+28
+00:01:25,490 --> 00:01:28,650
+If the job was just setting
+addresses, you'd be finished.
+
+29
+00:01:28,810 --> 00:01:29,930
+So what's wrong?
+
+30
+00:01:30,500 --> 00:01:32,580
+A, a bad cable.
+
+31
+00:01:32,900 --> 00:01:35,780
+B, a wrong address on PC1.
+
+32
+00:01:35,860 --> 00:01:38,780
+Or C, one line missing on the router.
+
+33
+00:01:39,220 --> 00:01:39,900
+Three.
+
+34
+00:01:40,180 --> 00:01:41,060
+Two.
+
+35
+00:01:41,140 --> 00:01:41,780
+One.
+
+36
+00:01:42,350 --> 00:01:43,270
+It's C.
+
+37
+00:01:43,550 --> 00:01:46,030
+Search the running config for IPv6.
+
+38
+00:01:46,190 --> 00:01:48,750
+You'll find addresses, and nothing else.
+
+39
+00:01:49,070 --> 00:01:52,510
+The missing line is ipv6 unicast-routing.
+
+40
+00:01:52,910 --> 00:01:56,030
+Without it, this router has IPv6 addresses,
+
+41
+00:01:56,070 --> 00:01:59,230
+but it won't pass IPv6
+traffic between networks.
+
+42
+00:01:59,630 --> 00:02:02,670
+Add it, ping again, and PC2 answers.
+
+43
+00:02:02,910 --> 00:02:04,630
+The fix was one command.
+
+44
+00:02:04,830 --> 00:02:06,590
+Finding it was the real work.
+
+45
+00:02:07,160 --> 00:02:08,840
+Here's what's new by name.
+
+46
+00:02:09,320 --> 00:02:14,080
+OSPFv3, which is OSPF for IPv6.
+
+47
+00:02:14,360 --> 00:02:17,480
+VRRP, right next to HSRP.
+
+48
+00:02:17,720 --> 00:02:21,320
+SFTP and SCP, for moving files securely.
+
+49
+00:02:21,720 --> 00:02:24,640
+DNS records, like A and MX.
+
+50
+00:02:24,840 --> 00:02:29,240
+And two more protections for your
+switches, storm control and RA guard.
+
+51
+00:02:29,810 --> 00:02:31,330
+And yes, AI.
+
+52
+00:02:31,570 --> 00:02:36,850
+You'll need to describe agentic AI,
+meaning AI that can take steps on its own,
+
+53
+00:02:36,930 --> 00:02:39,490
+and pick the best prompt for a network job.
+
+54
+00:02:39,690 --> 00:02:43,650
+Cisco says you may even be asked
+to judge what an AI recommends.
+
+55
+00:02:43,770 --> 00:02:45,250
+But keep it in proportion.
+
+56
+00:02:45,370 --> 00:02:49,410
+That whole section, with network
+management included, is 10 percent.
+
+57
+00:02:49,980 --> 00:02:51,940
+So what's gone from the list?
+
+58
+00:02:52,220 --> 00:02:53,020
+NTP.
+
+59
+00:02:53,420 --> 00:02:54,860
+Quality of service.
+
+60
+00:02:55,100 --> 00:02:56,860
+TCP versus UDP.
+
+61
+00:02:57,340 --> 00:02:59,340
+REST APIs, and JSON.
+
+62
+00:02:59,820 --> 00:03:01,020
+Don't throw out your notes, though.
+
+63
+00:03:01,340 --> 00:03:03,980
+Cisco says related topics can still appear.
+
+64
+00:03:04,550 --> 00:03:06,470
+So which exam should you take?
+
+65
+00:03:06,710 --> 00:03:11,790
+If you're nearly ready, book the current
+one, and aim for January 25th or sooner.
+
+66
+00:03:11,990 --> 00:03:13,990
+If you don't pass, you have to wait five
+
+67
+00:03:14,070 --> 00:03:17,510
+days to try again, and the
+door closes February 2nd.
+
+68
+00:03:18,080 --> 00:03:19,000
+Just starting?
+
+69
+00:03:19,200 --> 00:03:21,280
+Study for v2.0.
+
+70
+00:03:21,360 --> 00:03:22,360
+Somewhere in between?
+
+71
+00:03:22,560 --> 00:03:24,720
+Take a full practice test this week.
+
+72
+00:03:24,800 --> 00:03:27,600
+If you're not comfortable
+with your score, don't rush.
+
+73
+00:03:27,680 --> 00:03:29,040
+Move to the new list.
+
+74
+00:03:29,080 --> 00:03:30,560
+You're not starting over.
+
+75
+00:03:30,640 --> 00:03:35,600
+Subnetting, VLANs, OSPF, NAT,
+and access lists are on both.
+
+76
+00:03:36,170 --> 00:03:37,530
+Three things to remember.
+
+77
+00:03:38,090 --> 00:03:40,490
+The old exam ends February 2nd.
+
+78
+00:03:40,970 --> 00:03:45,290
+The new list is shorter, but it wants
+you to fix things, not just set them up.
+
+79
+00:03:45,530 --> 00:03:48,650
+And the core skills you've
+already learned still count.
+
+80
+00:03:49,220 --> 00:03:53,860
+Every topic on the new list is matched
+to a free lesson or lab, linked below.
+
+81
+00:03:53,940 --> 00:03:55,380
+Want to try one of the new ones?
+
+82
+00:03:55,460 --> 00:03:58,100
+OSPFv3 is on the left.
+
+83
+00:03:58,220 --> 00:04:00,820
+Or start the full hands-on
+course on the right.
+
+84
+00:04:00,900 --> 00:04:03,860
+And tell me in the comments:
+old exam, or new one?
+
+85
+00:04:03,940 --> 00:04:05,140
+See you in the console.

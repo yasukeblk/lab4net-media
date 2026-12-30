@@ -1,0 +1,361 @@
+1
+00:00:00,200 --> 00:00:01,880
+This router has one rule.
+
+2
+00:00:02,200 --> 00:00:03,400
+Block the guests.
+
+3
+00:00:03,800 --> 00:00:06,600
+So why can't the staff PC
+reach the server either?
+
+4
+00:00:07,080 --> 00:00:10,760
+By the end, you'll block the
+guests, and only the guests.
+
+5
+00:00:11,330 --> 00:00:14,370
+Priya Shah in security has a simple request.
+
+6
+00:00:14,610 --> 00:00:17,490
+Guests can reach the company
+server, and they shouldn't.
+
+7
+00:00:17,890 --> 00:00:20,130
+Staff must not notice any change.
+
+8
+00:00:20,690 --> 00:00:22,290
+PC1 is staff.
+
+9
+00:00:22,450 --> 00:00:24,170
+PC2 is a guest.
+
+10
+00:00:24,370 --> 00:00:28,210
+Both go through R1, then
+R2, to get to the server.
+
+11
+00:00:28,780 --> 00:00:31,660
+First, test it before you touch anything.
+
+12
+00:00:31,900 --> 00:00:34,660
+PC1 pings the server, and it answers.
+
+13
+00:00:34,860 --> 00:00:37,580
+PC2, the guest, gets an answer too.
+
+14
+00:00:38,060 --> 00:00:39,180
+That's our problem.
+
+15
+00:00:39,830 --> 00:00:43,430
+To block it, we need an access list, or ACL.
+
+16
+00:00:43,830 --> 00:00:45,670
+It's a list of rules for the router.
+
+17
+00:00:45,910 --> 00:00:50,070
+On R2, start list 10, and
+deny the guest network.
+
+18
+00:00:50,310 --> 00:00:53,030
+The numbers at the end are a wildcard mask.
+
+19
+00:00:53,270 --> 00:00:55,950
+Zero means, this part has to match.
+
+20
+00:00:56,150 --> 00:00:58,510
+255 means, it can be anything.
+
+21
+00:00:58,710 --> 00:01:04,390
+So this line catches every address
+that starts with 192.168.2.
+
+22
+00:01:04,960 --> 00:01:06,240
+Want to run it with me?
+
+23
+00:01:06,320 --> 00:01:09,760
+This exact lab is free at lab4net.com.
+
+24
+00:01:09,840 --> 00:01:10,640
+Link below.
+
+25
+00:01:11,210 --> 00:01:14,570
+The list does nothing until
+you put it on an interface.
+
+26
+00:01:14,810 --> 00:01:19,290
+We'll use G0/1 on R2, the
+one facing the server.
+
+27
+00:01:19,690 --> 00:01:24,170
+And out, so R2 checks each packet
+as it leaves for the server.
+
+28
+00:01:24,740 --> 00:01:25,780
+Now test it.
+
+29
+00:01:26,020 --> 00:01:27,700
+The guest pings the server.
+
+30
+00:01:27,940 --> 00:01:29,780
+Destination host unreachable.
+
+31
+00:01:30,100 --> 00:01:31,380
+And look who's saying it.
+
+32
+00:01:31,540 --> 00:01:33,380
+That's R2, turning it away.
+
+33
+00:01:33,780 --> 00:01:34,260
+Good.
+
+34
+00:01:34,500 --> 00:01:35,940
+Now the staff PC.
+
+35
+00:01:36,180 --> 00:01:37,060
+Same message.
+
+36
+00:01:37,220 --> 00:01:38,980
+We just blocked the staff too.
+
+37
+00:01:39,550 --> 00:01:42,230
+But PC1 isn't in the guest network.
+
+38
+00:01:42,430 --> 00:01:43,950
+So what stopped it?
+
+39
+00:01:44,270 --> 00:01:46,270
+A, the guest rule.
+
+40
+00:01:46,350 --> 00:01:48,750
+B, a rule you can't see.
+
+41
+00:01:48,830 --> 00:01:51,270
+Or C, the server itself.
+
+42
+00:01:51,710 --> 00:01:52,470
+Three.
+
+43
+00:01:52,670 --> 00:01:53,230
+Two.
+
+44
+00:01:53,470 --> 00:01:53,710
+One.
+
+45
+00:01:54,280 --> 00:01:57,000
+It's B, a rule you can't see.
+
+46
+00:01:57,320 --> 00:01:58,960
+Look at the list on R2.
+
+47
+00:01:59,160 --> 00:02:01,720
+There's one line, and
+it only catches guests.
+
+48
+00:02:02,040 --> 00:02:04,960
+But every access list
+ends with a hidden rule.
+
+49
+00:02:05,160 --> 00:02:06,760
+Deny everything else.
+
+50
+00:02:06,920 --> 00:02:08,680
+It's called the implicit deny.
+
+51
+00:02:09,080 --> 00:02:13,480
+PC1 didn't match the line above, so it
+fell to the bottom, and got dropped.
+
+52
+00:02:14,050 --> 00:02:16,130
+The fix is one more line.
+
+53
+00:02:16,370 --> 00:02:19,010
+Access list 10, permit any.
+
+54
+00:02:19,090 --> 00:02:20,850
+It goes in under the deny.
+
+55
+00:02:21,420 --> 00:02:22,860
+And the order matters.
+
+56
+00:02:23,060 --> 00:02:26,740
+The router reads from the top,
+and stops at the first match.
+
+57
+00:02:26,940 --> 00:02:29,260
+A guest hits the deny, and it's over.
+
+58
+00:02:29,500 --> 00:02:33,780
+Staff don't match that line, so they
+move down to permit any, and get through.
+
+59
+00:02:33,980 --> 00:02:36,940
+Put permit any first, and
+the guests get in too.
+
+60
+00:02:37,590 --> 00:02:38,390
+Test it again.
+
+61
+00:02:38,670 --> 00:02:41,550
+PC1 pings, and the server answers.
+
+62
+00:02:41,750 --> 00:02:43,790
+PC2 is still blocked.
+
+63
+00:02:43,990 --> 00:02:46,990
+But PC2 can still ping R2 itself.
+
+64
+00:02:47,190 --> 00:02:51,590
+That packet never goes out G0/1,
+so the list never checks it.
+
+65
+00:02:52,160 --> 00:02:57,360
+So why did we do this on R2, and
+not on R1, right next to the guests?
+
+66
+00:02:57,600 --> 00:03:01,600
+Because a standard access list only
+checks where a packet comes from.
+
+67
+00:03:01,760 --> 00:03:03,680
+It can't check where it's going.
+
+68
+00:03:03,760 --> 00:03:09,080
+On R1, it would cut the guests off from
+everything past R1, not just the server.
+
+69
+00:03:09,280 --> 00:03:12,480
+So a standard list goes
+close to the destination.
+
+70
+00:03:13,050 --> 00:03:14,970
+Show access-lists has the proof.
+
+71
+00:03:15,370 --> 00:03:17,330
+Each line keeps its own count.
+
+72
+00:03:17,530 --> 00:03:20,410
+The guest hit the deny,
+and staff hit the permit.
+
+73
+00:03:20,650 --> 00:03:21,130
+Grade it.
+
+74
+00:03:21,530 --> 00:03:23,850
+Five of five checks, Grade S.
+
+75
+00:03:24,010 --> 00:03:26,570
+And Priya says staff didn't notice a thing.
+
+76
+00:03:27,140 --> 00:03:28,740
+Three things to remember.
+
+77
+00:03:29,060 --> 00:03:31,220
+The router stops at the first match.
+
+78
+00:03:31,780 --> 00:03:35,780
+Every list ends with a hidden deny,
+so permit what you still need.
+
+79
+00:03:36,180 --> 00:03:41,140
+And a standard list only checks the
+source, so put it close to the destination.
+
+80
+00:03:41,710 --> 00:03:45,790
+Now, what if ping works,
+but SSH gets refused?
+
+81
+00:03:46,030 --> 00:03:47,990
+Try to solve that one, on the left.
+
+82
+00:03:48,190 --> 00:03:50,990
+Or start the full hands-on
+course on the right.
+
+83
+00:03:51,070 --> 00:03:55,150
+And tell me in the comments: have you
+ever locked yourself out with one line?
+
+84
+00:03:55,230 --> 00:03:56,430
+See you in the console.

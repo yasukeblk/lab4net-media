@@ -1,0 +1,398 @@
+1
+00:00:00,200 --> 00:00:02,680
+OSPFv3 won't start.
+
+2
+00:00:03,000 --> 00:00:06,160
+The command is right,
+and IPv6 routing is on.
+
+3
+00:00:06,360 --> 00:00:08,840
+So why can't R1 pick a router ID?
+
+4
+00:00:09,240 --> 00:00:12,680
+You'll fix it, then break a link
+and keep the traffic moving.
+
+5
+00:00:13,250 --> 00:00:17,210
+Sam Novak's three depots
+now run IPv6 only.
+
+6
+00:00:17,490 --> 00:00:19,890
+No IPv4 addresses anywhere.
+
+7
+00:00:20,130 --> 00:00:22,130
+Every LAN has to reach the others,
+
+8
+00:00:22,170 --> 00:00:24,450
+and a dead link has to fix itself.
+
+9
+00:00:25,020 --> 00:00:26,380
+First, the damage.
+
+10
+00:00:26,860 --> 00:00:31,260
+PC1 pings PC3, and all
+four requests time out.
+
+11
+00:00:31,500 --> 00:00:34,460
+R1's IPv6 routing table shows why.
+
+12
+00:00:34,700 --> 00:00:37,380
+Everything here is connected or local.
+
+13
+00:00:37,580 --> 00:00:41,980
+R1 hasn't learned a single
+route from R2 or R3.
+
+14
+00:00:42,550 --> 00:00:47,470
+So we start OSPFv3 on R1,
+and there's that message.
+
+15
+00:00:47,830 --> 00:00:50,710
+Every OSPF router needs a router ID.
+
+16
+00:00:50,950 --> 00:00:54,550
+It's a 32-bit number,
+written like an IPv4 address.
+
+17
+00:00:54,790 --> 00:00:58,550
+If you don't set one, the router
+borrows an IPv4 address from one of
+
+18
+00:00:58,630 --> 00:00:59,870
+its own interfaces.
+
+19
+00:01:00,150 --> 00:01:02,070
+Now look at R1's interfaces.
+
+20
+00:01:02,470 --> 00:01:05,270
+Unassigned, unassigned, unassigned.
+
+21
+00:01:05,510 --> 00:01:06,950
+There's nothing to borrow.
+
+22
+00:01:07,070 --> 00:01:10,390
+So even for IPv6, you
+have to set it yourself.
+
+23
+00:01:10,960 --> 00:01:12,240
+Want to run it with me?
+
+24
+00:01:12,320 --> 00:01:15,600
+This exact lab is free at lab4net.com.
+
+25
+00:01:15,680 --> 00:01:16,480
+Link below.
+
+26
+00:01:17,050 --> 00:01:18,810
+The fix is one line.
+
+27
+00:01:19,050 --> 00:01:22,370
+Router ID 1.1.1.1.
+
+28
+00:01:22,570 --> 00:01:24,090
+It's just a name for the router.
+
+29
+00:01:24,250 --> 00:01:25,570
+Nothing gets sent to it.
+
+30
+00:01:25,850 --> 00:01:29,250
+Next, make G0/0 passive.
+
+31
+00:01:29,450 --> 00:01:31,410
+That's the side facing PC1.
+
+32
+00:01:31,690 --> 00:01:34,970
+R1 stops sending OSPF hellos to users,
+
+33
+00:01:35,050 --> 00:01:37,290
+but it still advertises their network.
+
+34
+00:01:37,860 --> 00:01:40,380
+Now, don't go looking
+for a network command.
+
+35
+00:01:40,580 --> 00:01:43,020
+OSPFv3 doesn't have one.
+
+36
+00:01:43,220 --> 00:01:45,220
+You turn it on at the interface.
+
+37
+00:01:45,460 --> 00:01:50,660
+So select all three,
+then IPv6 OSPF 1 area 0.
+
+38
+00:01:51,060 --> 00:01:59,460
+Do the same on R2 and R3, with
+router IDs 2.2.2.2 and 3.3.3.3.
+
+39
+00:01:59,540 --> 00:02:01,340
+And watch R3's console.
+
+40
+00:02:01,540 --> 00:02:03,420
+Loading to full, twice.
+
+41
+00:02:03,620 --> 00:02:04,900
+Both neighbors are up.
+
+42
+00:02:05,470 --> 00:02:07,870
+Back on R1, check the neighbors.
+
+43
+00:02:08,030 --> 00:02:11,870
+There are two, both full, and
+they're listed by router ID.
+
+44
+00:02:11,950 --> 00:02:13,870
+That's where the name you picked shows up.
+
+45
+00:02:14,440 --> 00:02:15,640
+Now predict this one.
+
+46
+00:02:16,200 --> 00:02:19,880
+R1 is about to show its
+route to PC3's network.
+
+47
+00:02:20,280 --> 00:02:21,640
+What will the next hop be?
+
+48
+00:02:22,280 --> 00:02:24,760
+A, R3's global address.
+
+49
+00:02:25,320 --> 00:02:28,120
+B, R3's link-local address.
+
+50
+00:02:28,520 --> 00:02:31,600
+Or C, R3's router ID.
+
+51
+00:02:31,960 --> 00:02:32,920
+Three.
+
+52
+00:02:33,000 --> 00:02:33,960
+Two.
+
+53
+00:02:34,040 --> 00:02:34,600
+One.
+
+54
+00:02:35,170 --> 00:02:37,370
+It's B, link-local.
+
+55
+00:02:37,650 --> 00:02:42,210
+OSPFv3 neighbors talk to each
+other over link-local addresses,
+
+56
+00:02:42,370 --> 00:02:43,810
+so that's where the route points,
+
+57
+00:02:43,970 --> 00:02:45,570
+along with the exit interface.
+
+58
+00:02:45,970 --> 00:02:47,650
+Now the numbers in the brackets.
+
+59
+00:02:47,890 --> 00:02:51,330
+110 is OSPF's administrative distance.
+
+60
+00:02:51,570 --> 00:02:54,690
+2 is the cost: one for the link to R3,
+
+61
+00:02:54,770 --> 00:02:56,450
+and one for PC3's network.
+
+62
+00:02:56,850 --> 00:02:58,610
+And the ping from PC1?
+
+63
+00:02:58,730 --> 00:02:59,810
+Four replies.
+
+64
+00:03:00,380 --> 00:03:01,500
+Now let's break it.
+
+65
+00:03:01,900 --> 00:03:06,860
+On R1, shut down G0/2,
+the direct link to R3.
+
+66
+00:03:07,260 --> 00:03:08,580
+That neighbor drops.
+
+67
+00:03:08,780 --> 00:03:10,220
+Look at the same route again.
+
+68
+00:03:10,380 --> 00:03:11,620
+The cost was 2.
+
+69
+00:03:11,820 --> 00:03:14,820
+Now it's 3, and the next hop is R2.
+
+70
+00:03:15,020 --> 00:03:16,300
+Nobody typed a new route.
+
+71
+00:03:16,620 --> 00:03:19,420
+Ping PC3 again, and it still answers.
+
+72
+00:03:19,820 --> 00:03:23,420
+Follow the path on the map: R1, R2,
+
+73
+00:03:23,500 --> 00:03:24,380
+R3.
+
+74
+00:03:24,950 --> 00:03:27,110
+Bring the link back with no shutdown,
+
+75
+00:03:27,190 --> 00:03:29,430
+and R1 goes back to the direct path.
+
+76
+00:03:29,830 --> 00:03:30,950
+Now grade it.
+
+77
+00:03:31,190 --> 00:03:33,710
+Seven of seven checks, Grade S.
+
+78
+00:03:33,910 --> 00:03:36,630
+And Sam pulled the cable
+too, just to be sure.
+
+79
+00:03:37,200 --> 00:03:38,720
+Three things to remember.
+
+80
+00:03:39,040 --> 00:03:40,880
+No IPv4 address on the router?
+
+81
+00:03:41,280 --> 00:03:43,320
+Set the router ID yourself.
+
+82
+00:03:43,600 --> 00:03:47,040
+OSPFv3 is turned on at the interface,
+
+83
+00:03:47,120 --> 00:03:48,640
+not with a network command.
+
+84
+00:03:48,880 --> 00:03:51,760
+And its next hops are
+link-local addresses.
+
+85
+00:03:52,320 --> 00:03:53,840
+One more for real networks.
+
+86
+00:03:54,320 --> 00:03:57,880
+R1 switched right away because
+its own port went down.
+
+87
+00:03:58,080 --> 00:04:00,640
+If a neighbor goes quiet
+while the port stays up,
+
+88
+00:04:00,720 --> 00:04:02,800
+OSPF waits for the dead timer.
+
+89
+00:04:03,120 --> 00:04:05,840
+On Ethernet, that's 40 seconds by default.
+
+90
+00:04:06,410 --> 00:04:11,050
+If you noticed BDR in that neighbor
+table and wondered what it means,
+
+91
+00:04:11,130 --> 00:04:13,130
+Lesson 18 is on the left.
+
+92
+00:04:13,210 --> 00:04:16,170
+Or start the full hands-on
+course on the right.
+
+93
+00:04:16,250 --> 00:04:20,730
+And tell me in the comments: which
+part of IPv6 trips you up the most?
+
+94
+00:04:20,810 --> 00:04:21,930
+See you in the console.

@@ -1,0 +1,383 @@
+1
+00:00:00,200 --> 00:00:02,240
+This ping reaches the web server.
+
+2
+00:00:02,440 --> 00:00:03,800
+The server answers.
+
+3
+00:00:04,040 --> 00:00:07,480
+So why does PC1 say, request timed out?
+
+4
+00:00:07,720 --> 00:00:12,280
+By the end, you'll get this whole office online, with one public address.
+
+5
+00:00:12,850 --> 00:00:15,970
+Maya Chen in sales just moved into a new office.
+
+6
+00:00:16,130 --> 00:00:18,130
+It has a link to the internet provider,
+
+7
+00:00:18,210 --> 00:00:20,930
+but no PC can open the supplier's website.
+
+8
+00:00:21,170 --> 00:00:24,730
+PC1 and PC2 sit behind R1.
+
+9
+00:00:24,930 --> 00:00:27,330
+The web server is out past the ISP.
+
+10
+00:00:27,650 --> 00:00:32,130
+And R1 has just one public address, on G0/1.
+
+11
+00:00:32,700 --> 00:00:35,340
+Start on PC1, and ping the server.
+
+12
+00:00:35,820 --> 00:00:37,740
+Destination host unreachable.
+
+13
+00:00:38,140 --> 00:00:39,340
+And look who's saying it.
+
+14
+00:00:39,660 --> 00:00:40,860
+That's R1.
+
+15
+00:00:41,020 --> 00:00:42,500
+It doesn't know the way out.
+
+16
+00:00:42,700 --> 00:00:44,340
+So give it a default route.
+
+17
+00:00:44,540 --> 00:00:48,620
+Anything R1 has no other route for now goes to the ISP.
+
+18
+00:00:49,190 --> 00:00:49,910
+Ping again.
+
+19
+00:00:50,470 --> 00:00:53,030
+Now it says, request timed out.
+
+20
+00:00:53,270 --> 00:00:56,950
+It still fails, but the message changed, and that's a clue.
+
+21
+00:00:57,190 --> 00:01:00,550
+Unreachable meant R1 had nowhere to send it.
+
+22
+00:01:00,630 --> 00:01:03,750
+Timed out means the ping left, and nothing came back.
+
+23
+00:01:04,320 --> 00:01:05,360
+Want to run it with me?
+
+24
+00:01:05,600 --> 00:01:08,800
+This exact lab is free at lab4net.com.
+
+25
+00:01:08,960 --> 00:01:09,760
+Link below.
+
+26
+00:01:10,330 --> 00:01:11,850
+So follow the packet.
+
+27
+00:01:12,090 --> 00:01:16,170
+PC1's address starts with 192.168.
+
+28
+00:01:16,250 --> 00:01:17,570
+That's a private address.
+
+29
+00:01:17,770 --> 00:01:19,930
+Millions of networks use the same ones,
+
+30
+00:01:20,010 --> 00:01:22,490
+so the internet has no route back to yours.
+
+31
+00:01:22,530 --> 00:01:25,690
+The ping gets there, because routers look at where it's going.
+
+32
+00:01:25,730 --> 00:01:28,810
+But the answer is going to PC1's private address.
+
+33
+00:01:28,930 --> 00:01:31,210
+Ask the ISP for a route to it.
+
+34
+00:01:31,690 --> 00:01:33,530
+Network not in table.
+
+35
+00:01:33,610 --> 00:01:35,210
+So the answer gets dropped.
+
+36
+00:01:35,780 --> 00:01:37,340
+The fix is NAT.
+
+37
+00:01:37,620 --> 00:01:42,660
+As the packet leaves, R1 swaps the private address for its own public one.
+
+38
+00:01:42,900 --> 00:01:44,820
+Now the answer has somewhere to go.
+
+39
+00:01:45,390 --> 00:01:46,870
+It takes three steps.
+
+40
+00:01:47,070 --> 00:01:49,630
+Step one, say who gets translated.
+
+41
+00:01:50,030 --> 00:01:52,670
+Access list 1 matches the office network.
+
+42
+00:01:52,830 --> 00:01:54,510
+It isn't blocking anything here.
+
+43
+00:01:54,590 --> 00:01:56,430
+It just picks who NAT is for.
+
+44
+00:01:57,000 --> 00:02:00,360
+Step two, tell R1 which side is which.
+
+45
+00:02:00,840 --> 00:02:05,040
+G0/0 faces the PCs, so that's inside.
+
+46
+00:02:05,240 --> 00:02:09,440
+G0/1 faces the ISP, so that's outside.
+
+47
+00:02:09,640 --> 00:02:12,520
+Swap those two, and the PCs stay offline.
+
+48
+00:02:13,090 --> 00:02:15,450
+Step three, tie it together.
+
+49
+00:02:15,730 --> 00:02:18,050
+Take the inside addresses from list 1,
+
+50
+00:02:18,130 --> 00:02:21,450
+and translate them to the address on G0/1.
+
+51
+00:02:21,650 --> 00:02:23,810
+And the last word matters most.
+
+52
+00:02:24,050 --> 00:02:24,930
+Overload.
+
+53
+00:02:25,170 --> 00:02:28,130
+That lets every PC share the one address.
+
+54
+00:02:28,700 --> 00:02:29,500
+Now test it.
+
+55
+00:02:29,740 --> 00:02:32,580
+PC1 pings, and the server answers.
+
+56
+00:02:32,780 --> 00:02:35,740
+PC1 connects to the web server on port 80.
+
+57
+00:02:36,060 --> 00:02:36,460
+Open.
+
+58
+00:02:36,860 --> 00:02:38,100
+Then PC2.
+
+59
+00:02:38,300 --> 00:02:38,940
+Open.
+
+60
+00:02:39,180 --> 00:02:42,060
+Two PCs online, through one address.
+
+61
+00:02:42,630 --> 00:02:43,190
+But wait.
+
+62
+00:02:43,430 --> 00:02:46,270
+Both answers come back to that same address.
+
+63
+00:02:46,470 --> 00:02:49,750
+So how does R1 know which PC gets which?
+
+64
+00:02:50,390 --> 00:02:51,910
+A, the MAC address.
+
+65
+00:02:52,390 --> 00:02:53,950
+B, the port number.
+
+66
+00:02:54,150 --> 00:02:56,630
+Or C, whoever asked last.
+
+67
+00:02:56,950 --> 00:02:57,830
+Three.
+
+68
+00:02:57,910 --> 00:02:58,790
+Two.
+
+69
+00:02:58,870 --> 00:02:59,430
+One.
+
+70
+00:03:00,000 --> 00:03:01,960
+It's B, the port number.
+
+71
+00:03:02,160 --> 00:03:05,280
+And here's the proof, R1's NAT table.
+
+72
+00:03:05,360 --> 00:03:09,040
+Both PCs happened to pick the same port, 50000.
+
+73
+00:03:09,120 --> 00:03:14,400
+So R1 kept it for PC1, and gave PC2 a new one, 1024.
+
+74
+00:03:14,480 --> 00:03:17,040
+Same public address, different ports.
+
+75
+00:03:17,120 --> 00:03:19,680
+When an answer comes in for port 1024,
+
+76
+00:03:19,760 --> 00:03:23,200
+R1 finds that line, and sends it to PC2.
+
+77
+00:03:23,280 --> 00:03:27,520
+That's why it's also called PAT, port address translation.
+
+78
+00:03:28,090 --> 00:03:30,050
+Two names to know for the exam.
+
+79
+00:03:30,330 --> 00:03:33,850
+Inside local is the PC's own private address.
+
+80
+00:03:34,090 --> 00:03:37,370
+Inside global is the public one the internet sees.
+
+81
+00:03:37,690 --> 00:03:39,770
+Local, seen from inside.
+
+82
+00:03:40,010 --> 00:03:42,010
+Global, seen from outside.
+
+83
+00:03:42,580 --> 00:03:45,460
+PC2 pings too, and gets its answer.
+
+84
+00:03:45,700 --> 00:03:46,260
+Grade it.
+
+85
+00:03:46,660 --> 00:03:49,100
+Five of five checks, Grade S.
+
+86
+00:03:49,300 --> 00:03:51,380
+And Maya's orders are going in.
+
+87
+00:03:51,950 --> 00:03:53,510
+Three things to remember.
+
+88
+00:03:53,790 --> 00:03:57,870
+A default route gets you out, and NAT gets the answer back.
+
+89
+00:03:58,110 --> 00:04:02,510
+Inside faces your PCs, and outside faces the internet.
+
+90
+00:04:02,750 --> 00:04:07,390
+And overload lets many PCs share one address, by using ports.
+
+91
+00:04:07,960 --> 00:04:12,120
+Now, what if the router can reach the internet, but the PCs still can't?
+
+92
+00:04:12,520 --> 00:04:14,560
+Try to solve that one, on the left.
+
+93
+00:04:14,760 --> 00:04:17,400
+Or start the full hands-on course on the right.
+
+94
+00:04:17,720 --> 00:04:19,400
+And tell me in the comments: does your
+
+95
+00:04:19,480 --> 00:04:24,040
+home network start with 192.168, or with 10?
+
+96
+00:04:24,120 --> 00:04:25,320
+See you in the console.

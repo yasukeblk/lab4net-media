@@ -1,0 +1,389 @@
+1
+00:00:00,200 --> 00:00:03,320
+PC1 asks for an address and gets one.
+
+2
+00:00:03,400 --> 00:00:07,520
+PC3 asks the same DHCP
+server and gets nothing.
+
+3
+00:00:07,720 --> 00:00:09,960
+The server has addresses ready for both.
+
+4
+00:00:10,360 --> 00:00:12,880
+So where did PC3's request go?
+
+5
+00:00:13,160 --> 00:00:17,000
+By the end, you'll bring
+PC3 online with one command,
+
+6
+00:00:17,080 --> 00:00:18,280
+on the right interface.
+
+7
+00:00:18,930 --> 00:00:21,130
+Dana Okafor runs this office.
+
+8
+00:00:21,330 --> 00:00:25,010
+For every new PC, someone
+types in an address by hand,
+
+9
+00:00:25,090 --> 00:00:26,890
+here and in the back office.
+
+10
+00:00:27,090 --> 00:00:28,650
+She wants the router to do it.
+
+11
+00:00:28,850 --> 00:00:32,050
+So R1 will be the DHCP server.
+
+12
+00:00:32,130 --> 00:00:35,770
+PC1 and PC2 are on R1's own LAN.
+
+13
+00:00:35,970 --> 00:00:39,410
+PC3 is in the back office, behind R2.
+
+14
+00:00:39,980 --> 00:00:43,100
+First, on R1, hold some addresses back.
+
+15
+00:00:43,500 --> 00:00:46,460
+Excluded address, .1 through .10,
+
+16
+00:00:46,580 --> 00:00:47,620
+on both LANs.
+
+17
+00:00:47,820 --> 00:00:51,380
+Those are for the routers, switches
+and printers you set by hand.
+
+18
+00:00:51,580 --> 00:00:55,980
+Hand one of them to a PC, and two
+devices fight over the same address.
+
+19
+00:00:56,550 --> 00:00:58,870
+Next, one pool for each LAN.
+
+20
+00:00:59,270 --> 00:01:03,750
+LAN 10 gets its network, its
+default router and a DNS server.
+
+21
+00:01:03,990 --> 00:01:06,510
+The default router is the PC's gateway.
+
+22
+00:01:06,710 --> 00:01:11,070
+Forget it, and the PC gets an address
+but can't leave its own subnet.
+
+23
+00:01:11,350 --> 00:01:13,910
+Then LAN 20, the same three lines,
+
+24
+00:01:13,950 --> 00:01:15,110
+for the back office.
+
+25
+00:01:15,680 --> 00:01:16,960
+Want to run it with me?
+
+26
+00:01:17,040 --> 00:01:20,480
+This exact lab is free at lab4net.com.
+
+27
+00:01:20,560 --> 00:01:21,280
+Link below.
+
+28
+00:01:21,850 --> 00:01:22,650
+Now test it.
+
+29
+00:01:22,890 --> 00:01:25,930
+PC1 renews, and there's the lease.
+
+30
+00:01:26,090 --> 00:01:29,410
+It ends in .11, because the
+first ten are held back.
+
+31
+00:01:29,610 --> 00:01:31,650
+PC2 gets .12.
+
+32
+00:01:31,850 --> 00:01:33,250
+Now PC3.
+
+33
+00:01:33,530 --> 00:01:35,490
+No DHCP server answered.
+
+34
+00:01:35,690 --> 00:01:38,970
+And on R1, the binding
+table shows two leases,
+
+35
+00:01:39,050 --> 00:01:40,810
+and nothing for PC3.
+
+36
+00:01:41,380 --> 00:01:42,340
+Here's why.
+
+37
+00:01:42,580 --> 00:01:45,940
+A PC with no address doesn't
+know where the server is.
+
+38
+00:01:46,100 --> 00:01:49,540
+So it broadcasts a Discover
+to everyone on its LAN.
+
+39
+00:01:49,780 --> 00:01:53,380
+PC1's broadcast reaches R1,
+because they share a LAN.
+
+40
+00:01:53,780 --> 00:01:57,500
+PC3's broadcast reaches R2 and stops.
+
+41
+00:01:57,700 --> 00:01:59,860
+Routers don't forward broadcasts,
+
+42
+00:01:59,940 --> 00:02:01,700
+so R1 never heard it.
+
+43
+00:02:02,270 --> 00:02:04,310
+The fix is a helper address.
+
+44
+00:02:04,510 --> 00:02:08,190
+It tells R2 to pass the request on to R1.
+
+45
+00:02:08,310 --> 00:02:10,670
+But which interface does it go on?
+
+46
+00:02:10,790 --> 00:02:15,150
+A, R2's G0/0, facing the server.
+
+47
+00:02:15,310 --> 00:02:19,790
+B, R2's G0/1, facing PC3.
+
+48
+00:02:19,870 --> 00:02:23,630
+Or C, R1's G0/1.
+
+49
+00:02:23,830 --> 00:02:24,510
+Three.
+
+50
+00:02:24,670 --> 00:02:25,390
+Two.
+
+51
+00:02:25,550 --> 00:02:26,030
+One.
+
+52
+00:02:26,600 --> 00:02:29,360
+Let's try A first, because it looks right.
+
+53
+00:02:29,560 --> 00:02:33,480
+It points at the server, and R2
+takes the command with no error.
+
+54
+00:02:33,720 --> 00:02:36,040
+But PC3 still gets nothing.
+
+55
+00:02:36,160 --> 00:02:38,280
+Its broadcast comes in on the other side,
+
+56
+00:02:38,360 --> 00:02:41,000
+so the helper on this
+interface never sees it.
+
+57
+00:02:41,570 --> 00:02:45,610
+The answer is B, the interface
+that hears the broadcast.
+
+58
+00:02:45,890 --> 00:02:50,890
+Take the helper off
+G0/0, and put it on G0/1.
+
+59
+00:02:51,090 --> 00:02:52,530
+PC3 renews again.
+
+60
+00:02:52,930 --> 00:02:53,890
+And there it is.
+
+61
+00:02:54,050 --> 00:02:55,970
+A lease, from R1.
+
+62
+00:02:56,540 --> 00:02:59,340
+So how did R1 know which pool to use?
+
+63
+00:02:59,900 --> 00:03:02,940
+R2 sent the request on as a normal packet,
+
+64
+00:03:03,020 --> 00:03:04,220
+straight to R1.
+
+65
+00:03:04,380 --> 00:03:06,700
+And it wrote its own LAN address inside.
+
+66
+00:03:06,940 --> 00:03:10,460
+R1 reads that address, and
+picks the pool that matches,
+
+67
+00:03:10,540 --> 00:03:11,580
+LAN 20.
+
+68
+00:03:11,660 --> 00:03:15,740
+The answer goes back to
+R2, and R2 hands it to PC3.
+
+69
+00:03:16,140 --> 00:03:19,620
+That's why R1 needs a
+route back to PC3's LAN.
+
+70
+00:03:19,820 --> 00:03:21,420
+Here, it already has one.
+
+71
+00:03:21,990 --> 00:03:23,390
+Check R1 again.
+
+72
+00:03:23,590 --> 00:03:24,790
+Three leases now.
+
+73
+00:03:25,030 --> 00:03:28,070
+PC1 pings PC3, and it answers.
+
+74
+00:03:28,230 --> 00:03:28,710
+Grade it.
+
+75
+00:03:29,110 --> 00:03:31,430
+Six of six checks, Grade S.
+
+76
+00:03:31,590 --> 00:03:32,870
+And Dana's happy.
+
+77
+00:03:33,030 --> 00:03:34,950
+New PCs just work.
+
+78
+00:03:35,520 --> 00:03:37,000
+Three things to remember.
+
+79
+00:03:37,280 --> 00:03:40,680
+The helper address goes on the
+interface facing the clients.
+
+80
+00:03:40,880 --> 00:03:42,480
+It points at the server.
+
+81
+00:03:42,720 --> 00:03:46,320
+And a pool without a default
+router gives you an address,
+
+82
+00:03:46,400 --> 00:03:47,600
+but no way out.
+
+83
+00:03:47,920 --> 00:03:49,720
+One more for real PCs.
+
+84
+00:03:49,920 --> 00:03:53,440
+When no server answers, Windows
+gives itself an address that starts
+
+85
+00:03:53,520 --> 00:03:56,320
+with 169.254.
+
+86
+00:03:56,400 --> 00:03:59,680
+See that, and you know
+DHCP didn't get through.
+
+87
+00:04:00,250 --> 00:04:02,650
+Got an address, but still no internet?
+
+88
+00:04:02,890 --> 00:04:06,250
+That's a different DHCP
+problem, and it's on the left.
+
+89
+00:04:06,490 --> 00:04:09,330
+Or start the full hands-on
+course on the right.
+
+90
+00:04:09,530 --> 00:04:14,890
+And tell me in the comments: have you
+ever been stuck on a 169.254 address?
+
+91
+00:04:15,130 --> 00:04:16,330
+See you in the console.

@@ -1,0 +1,46 @@
+name: Build media download index
+
+# Automatically regenerates index.html (the 1-click download dashboard) whenever media
+# folders are added, updated, or removed on main.
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+      - 'index.html'
+      - 'README.md'
+      - 'robots.txt'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-index
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 1
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Generate 1-click download dashboard
+        run: node scripts/build-index.mjs
+
+      - name: Commit updated index.html if changed
+        run: |
+          if git diff --quiet -- index.html; then
+            echo "index.html is already up to date."
+            exit 0
+          fi
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add index.html
+          git commit -m "Rebuild media download dashboard [skip ci]"
+          git push origin HEAD:main
