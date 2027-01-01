@@ -1,0 +1,531 @@
+1
+00:00:00,200 --> 00:00:01,080
+One cable.
+
+2
+00:00:01,480 --> 00:00:03,400
+Both ends, in the same switch.
+
+3
+00:00:03,720 --> 00:00:04,360
+Job done.
+
+4
+00:00:04,680 --> 00:00:05,880
+And just like that,
+
+5
+00:00:05,920 --> 00:00:07,960
+the whole sales team is offline.
+
+6
+00:00:08,120 --> 00:00:10,200
+How can one cable do that?
+
+7
+00:00:10,690 --> 00:00:13,410
+By the end, you'll find a loop like this,
+
+8
+00:00:13,490 --> 00:00:15,970
+stop it, and make sure the next loose cable
+
+9
+00:00:16,050 --> 00:00:17,330
+can't do it again.
+
+10
+00:00:17,820 --> 00:00:18,700
+Here's the ticket.
+
+11
+00:00:19,180 --> 00:00:20,940
+Maya Chen, in sales,
+
+12
+00:00:20,980 --> 00:00:23,000
+says the new intern plugged in a network
+
+13
+00:00:23,020 --> 00:00:24,860
+cable, and everything stopped.
+
+14
+00:00:25,180 --> 00:00:27,080
+Engineering next door is fine.
+
+15
+00:00:27,100 --> 00:00:29,180
+And the intern feels terrible.
+
+16
+00:00:29,670 --> 00:00:31,070
+Start with a test.
+
+17
+00:00:31,270 --> 00:00:33,430
+PC1 pings PC2.
+
+18
+00:00:33,590 --> 00:00:34,910
+Both are in sales.
+
+19
+00:00:35,030 --> 00:00:37,030
+Four tries, nothing back.
+
+20
+00:00:37,190 --> 00:00:39,830
+Now PC3 pings PC4,
+
+21
+00:00:39,870 --> 00:00:40,990
+over in engineering.
+
+22
+00:00:41,110 --> 00:00:41,950
+That works.
+
+23
+00:00:42,070 --> 00:00:44,510
+Same switch, so the switch isn't dead.
+
+24
+00:00:44,630 --> 00:00:46,710
+But sales is VLAN 10,
+
+25
+00:00:46,750 --> 00:00:49,010
+and engineering is VLAN 20.
+
+26
+00:00:49,030 --> 00:00:51,750
+So the trouble is inside VLAN 10.
+
+27
+00:00:52,240 --> 00:00:53,900
+Want to work this ticket with me?
+
+28
+00:00:53,920 --> 00:00:57,260
+This exact lab is free at lab4net.com.
+
+29
+00:00:57,280 --> 00:00:58,080
+Link below.
+
+30
+00:00:58,570 --> 00:01:00,410
+Now ask the switch what it saw.
+
+31
+00:01:00,810 --> 00:01:01,930
+Show logging.
+
+32
+00:01:02,090 --> 00:01:03,450
+Look at the last line.
+
+33
+00:01:03,610 --> 00:01:06,310
+One MAC address is flapping between port 7
+
+34
+00:01:06,330 --> 00:01:07,210
+and port 8.
+
+35
+00:01:07,530 --> 00:01:08,730
+That's PC1.
+
+36
+00:01:08,970 --> 00:01:11,570
+But PC1 plugs into port 1.
+
+37
+00:01:11,690 --> 00:01:14,030
+So why does the switch keep seeing it on 7
+
+38
+00:01:14,050 --> 00:01:14,810
+and 8?
+
+39
+00:01:14,970 --> 00:01:15,970
+Look at the map.
+
+40
+00:01:16,090 --> 00:01:17,770
+That's the intern's cable.
+
+41
+00:01:18,260 --> 00:01:19,300
+It's a loop.
+
+42
+00:01:19,460 --> 00:01:21,640
+PC1 sends one broadcast,
+
+43
+00:01:21,660 --> 00:01:23,680
+and the switch copies it out of every other
+
+44
+00:01:23,700 --> 00:01:24,980
+port in VLAN 10.
+
+45
+00:01:25,300 --> 00:01:27,200
+One copy goes out port 7,
+
+46
+00:01:27,220 --> 00:01:29,980
+around the cable, and back in on port 8.
+
+47
+00:01:30,100 --> 00:01:31,560
+The switch thinks it's new,
+
+48
+00:01:31,580 --> 00:01:32,780
+and copies it again.
+
+49
+00:01:32,900 --> 00:01:34,980
+And again, in both directions.
+
+50
+00:01:35,300 --> 00:01:37,480
+Nothing in an Ethernet frame ever tells it
+
+51
+00:01:37,500 --> 00:01:38,300
+to stop.
+
+52
+00:01:38,420 --> 00:01:40,120
+That's a broadcast storm,
+
+53
+00:01:40,140 --> 00:01:42,580
+and it leaves no room for real traffic.
+
+54
+00:01:43,070 --> 00:01:45,310
+But switches have protection for this.
+
+55
+00:01:45,390 --> 00:01:46,930
+It's called spanning tree,
+
+56
+00:01:46,950 --> 00:01:48,870
+and it blocks one end of a loop.
+
+57
+00:01:48,990 --> 00:01:50,190
+So why didn't it?
+
+58
+00:01:50,670 --> 00:01:53,910
+A, it only works between two switches.
+
+59
+00:01:54,110 --> 00:01:57,190
+B, it skips the ports that PCs use.
+
+60
+00:01:57,310 --> 00:01:59,470
+Or C, it's turned off.
+
+61
+00:01:59,710 --> 00:02:00,510
+Three.
+
+62
+00:02:00,750 --> 00:02:01,470
+Two.
+
+63
+00:02:01,710 --> 00:02:02,350
+One.
+
+64
+00:02:02,840 --> 00:02:03,640
+It's C.
+
+65
+00:02:04,040 --> 00:02:06,460
+Ask for spanning tree in VLAN 10,
+
+66
+00:02:06,480 --> 00:02:08,360
+and the switch says it does not exist.
+
+67
+00:02:08,680 --> 00:02:10,520
+Somebody turned it off for sales.
+
+68
+00:02:10,600 --> 00:02:13,060
+People sometimes do that to get PCs online
+
+69
+00:02:13,080 --> 00:02:13,640
+faster.
+
+70
+00:02:13,960 --> 00:02:16,120
+But spanning tree protects a single switch
+
+71
+00:02:16,200 --> 00:02:16,600
+too.
+
+72
+00:02:16,680 --> 00:02:18,940
+Left on, it would have blocked one end of this
+
+73
+00:02:18,960 --> 00:02:19,640
+cable.
+
+74
+00:02:20,130 --> 00:02:21,930
+First, stop the storm.
+
+75
+00:02:22,050 --> 00:02:23,590
+Pick ports 7 and 8,
+
+76
+00:02:23,610 --> 00:02:24,930
+and shut them both down.
+
+77
+00:02:25,410 --> 00:02:27,050
+PC1 pings again.
+
+78
+00:02:27,170 --> 00:02:28,690
+And sales is back.
+
+79
+00:02:28,850 --> 00:02:31,390
+In a real office, this is when you pull the cable
+
+80
+00:02:31,410 --> 00:02:31,970
+out.
+
+81
+00:02:32,460 --> 00:02:34,180
+But don't close the ticket yet.
+
+82
+00:02:34,300 --> 00:02:35,960
+Spanning tree is still off,
+
+83
+00:02:35,980 --> 00:02:38,220
+so the next loose cable does it all over
+
+84
+00:02:38,300 --> 00:02:38,620
+again.
+
+85
+00:02:38,940 --> 00:02:40,980
+Turn it back on for VLAN 10.
+
+86
+00:02:41,180 --> 00:02:43,020
+Then, on the four sales ports,
+
+87
+00:02:43,060 --> 00:02:44,180
+add two things.
+
+88
+00:02:44,300 --> 00:02:46,920
+PortFast gets a PC online right away,
+
+89
+00:02:46,940 --> 00:02:48,900
+instead of waiting about 30 seconds.
+
+90
+00:02:48,940 --> 00:02:51,460
+So nobody needs to turn spanning tree off.
+
+91
+00:02:51,580 --> 00:02:53,960
+And BPDU guard listens for spanning tree
+
+92
+00:02:53,980 --> 00:02:54,620
+messages.
+
+93
+00:02:54,780 --> 00:02:56,780
+A normal PC never sends one.
+
+94
+00:02:56,940 --> 00:02:59,820
+If one shows up, the port shuts itself down.
+
+95
+00:03:00,310 --> 00:03:01,110
+Does it work?
+
+96
+00:03:01,510 --> 00:03:02,710
+Let's be the intern again.
+
+97
+00:03:03,030 --> 00:03:05,190
+Same cable, both ports back on.
+
+98
+00:03:05,430 --> 00:03:06,630
+And look at that.
+
+99
+00:03:06,710 --> 00:03:08,410
+BPDU guard catches it,
+
+100
+00:03:08,430 --> 00:03:10,390
+and port 7 shuts itself down.
+
+101
+00:03:10,630 --> 00:03:12,030
+PC1 pings.
+
+102
+00:03:12,150 --> 00:03:13,870
+Sales is still online.
+
+103
+00:03:13,990 --> 00:03:16,150
+Same mistake, no outage.
+
+104
+00:03:16,640 --> 00:03:18,480
+Now shut both ports again,
+
+105
+00:03:18,520 --> 00:03:19,680
+until the cable is out.
+
+106
+00:03:20,080 --> 00:03:20,880
+Check your work.
+
+107
+00:03:21,200 --> 00:03:23,580
+Spanning tree is running in VLAN 10,
+
+108
+00:03:23,600 --> 00:03:25,920
+and PC1 still gets its answer.
+
+109
+00:03:26,080 --> 00:03:26,640
+Grade it.
+
+110
+00:03:26,880 --> 00:03:28,160
+Eight of eight checks,
+
+111
+00:03:28,240 --> 00:03:29,040
+Grade S.
+
+112
+00:03:29,280 --> 00:03:30,560
+And Maya writes back.
+
+113
+00:03:30,720 --> 00:03:33,600
+The cable is out, and the intern says sorry.
+
+114
+00:03:34,090 --> 00:03:35,770
+Three things to remember.
+
+115
+00:03:36,010 --> 00:03:39,450
+One MAC address jumping between two ports usually
+
+116
+00:03:39,530 --> 00:03:40,650
+means a loop.
+
+117
+00:03:40,810 --> 00:03:42,710
+Spanning tree is your safety net,
+
+118
+00:03:42,730 --> 00:03:43,930
+so leave it on.
+
+119
+00:03:43,970 --> 00:03:47,430
+And PC ports get PortFast and BPDU guard.
+
+120
+00:03:47,450 --> 00:03:49,590
+Oh, and don't blame the intern.
+
+121
+00:03:49,610 --> 00:03:51,990
+One loose cable should never be able to take
+
+122
+00:03:52,010 --> 00:03:53,050
+down an office.
+
+123
+00:03:53,540 --> 00:03:54,260
+Your turn.
+
+124
+00:03:54,660 --> 00:03:56,820
+This ticket is still open for you,
+
+125
+00:03:56,900 --> 00:03:58,980
+free, at lab4net.com.
+
+126
+00:03:59,460 --> 00:04:00,860
+Try it without the video.
+
+127
+00:04:00,980 --> 00:04:02,520
+Or take another ticket,
+
+128
+00:04:02,540 --> 00:04:06,060
+on the left, where SSH says connection refused.
+
+129
+00:04:06,180 --> 00:04:08,000
+The full course is on the right.
+
+130
+00:04:08,020 --> 00:04:09,440
+And tell me in the comments:
+
+131
+00:04:09,460 --> 00:04:11,280
+what's the worst thing you've ever plugged
+
+132
+00:04:11,300 --> 00:04:12,000
+in?
+
+133
+00:04:12,020 --> 00:04:13,220
+See you in the console.
